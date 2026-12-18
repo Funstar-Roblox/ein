@@ -1,0 +1,7 @@
+build/
+.rojo/
+__pycache__/
+*.pyc
+*.rbxl
+*.rbxlx
+.DS_Store

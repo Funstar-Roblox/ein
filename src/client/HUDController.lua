@@ -1,0 +1,103 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local UIHelpers = require(script.Parent:WaitForChild("UIHelpers"))
+
+local HUDController = {}
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local cashLabel
+local plotLabel
+local notificationFrame
+local notificationLabel
+local notificationVersion = 0
+
+local function createInterface()
+    local screenGui = UIHelpers.createScreenGui("HUD")
+
+    local cashFrame = UIHelpers.createFrame(
+        screenGui,
+        "CashFrame",
+        UDim2.new(0, 20, 0, 20),
+        UDim2.new(0, 280, 0, 60),
+        Color3.fromRGB(25, 30, 45),
+        0.15
+    )
+    cashLabel = UIHelpers.createLabel(
+        cashFrame,
+        "CashLabel",
+        "Cash: $0",
+        UDim2.new(0, 14, 0, 0),
+        UDim2.new(1, -28, 1, 0),
+        24
+    )
+    cashLabel.Font = Enum.Font.GothamBold
+    cashLabel.TextColor3 = Color3.fromRGB(255, 220, 90)
+
+    local plotFrame = UIHelpers.createFrame(
+        screenGui,
+        "PlotFrame",
+        UDim2.new(0, 20, 0, 88),
+        UDim2.new(0, 280, 0, 44),
+        Color3.fromRGB(25, 30, 45),
+        0.25
+    )
+    plotLabel = UIHelpers.createLabel(
+        plotFrame,
+        "PlotLabel",
+        "Plot: assigning...",
+        UDim2.new(0, 14, 0, 0),
+        UDim2.new(1, -28, 1, 0),
+        17
+    )
+
+    notificationFrame = UIHelpers.createFrame(
+        screenGui,
+        "NotificationFrame",
+        UDim2.new(0.5, -250, 1, -100),
+        UDim2.new(0, 500, 0, 64),
+        Color3.fromRGB(25, 30, 45),
+        0.1
+    )
+    notificationFrame.Visible = false
+    notificationLabel = UIHelpers.createLabel(
+        notificationFrame,
+        "NotificationLabel",
+        "",
+        UDim2.new(0, 16, 0, 0),
+        UDim2.new(1, -32, 1, 0),
+        18
+    )
+    notificationLabel.TextXAlignment = Enum.TextXAlignment.Center
+end
+
+local function showNotification(message)
+    notificationVersion = notificationVersion + 1
+    local version = notificationVersion
+    notificationLabel.Text = message
+    notificationFrame.Visible = true
+
+    task.spawn(function()
+        task.wait(4)
+        if version == notificationVersion then
+            notificationFrame.Visible = false
+        end
+    end)
+end
+
+function HUDController.init()
+    createInterface()
+
+    remotes
+        :WaitForChild(Config.RemoteNames.CashUpdated).OnClientEvent
+        :Connect(function(cash, income)
+            cashLabel.Text = string.format("Cash: $%d   +$%d", math.floor(cash), math.floor(income))
+        end)
+
+    remotes:WaitForChild(Config.RemoteNames.PlotAssigned).OnClientEvent:Connect(function(plotId)
+        plotLabel.Text = "Plot #" .. plotId .. " assigned"
+    end)
+
+    remotes:WaitForChild(Config.RemoteNames.Notify).OnClientEvent:Connect(showNotification)
+end
+
+return HUDController
