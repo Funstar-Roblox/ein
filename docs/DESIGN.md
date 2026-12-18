@@ -4,10 +4,10 @@
 
 1. The server generates a shared world, fountain plaza, and 12 plots.
 2. A joining player loads their profile and receives an available plot, preferring their previous plot.
-3. New players receive a welcome guide and three automatic starter quests.
+3. New players receive a welcome guide and four automatic starter quests.
 4. The player builds with free basic pieces or pass-exclusive pieces.
 5. The server validates every edit, updates saved build data, and records placement statistics.
-6. The plot generates Cash every five seconds. The optional `2x Money` pass doubles that income.
+6. The plot generates Cash every five seconds. The optional `2x Money` pass doubles that income, and nearby mutual friends add up to +30%.
 7. Income and placement milestones award quest Cash and unlock builder titles.
 8. The player leaves; the server saves Cash, progression, plot preference, and the current build.
 
@@ -19,10 +19,17 @@ Cash is a progression and income mechanic, not a shop currency. All paid perks u
 
 - `TotalBlocksPlaced`: lifetime accepted placements; undoing a placement does not erase history
 - `TotalEarned`: lifetime plot income, excluding quest rewards
+- `FriendEarned`: lifetime plot income earned while at least one mutual friend was nearby
 - `Quests`: one-time completion flags for automatic rewards
 - `Cash`: spendable score balance, including plot income and quest rewards
 
-Titles are Newcomer, Builder, Architect, and Legend. `ProgressionService` evaluates quests after accepted placements and income, updates leaderstats, sends stats to the client, and replicates the current title through `BuilderTitle`.
+Titles are Newcomer, Builder, Architect, and Legend. `ProgressionService` evaluates quests after accepted placements and income, updates leaderstats, sends stats to the client, and replicates the current title through `BuilderTitle` and the Team badge through `TeamPlayer`.
+
+## Friend bonuses
+
+`src/shared/Party.lua` holds the pure bonus rules: a 35-stud radius, +10% income per nearby mutual friend, and a +30% cap. `FriendService` runs on the server, checks `Player:IsFriendsWith` in both directions, caches friendship results for the server session, and reevaluates proximity on a one-second timer and during income ticks. It exposes each player's current multiplier and nearby-friend count through the `FriendBonusUpdated` remote.
+
+`EconomyService` multiplies plot income by the friend bonus in addition to the `2x Money` pass, and records income earned while the bonus is active toward `FriendEarned`. The Better Together quest awards 200 Cash and a Team badge after 500 Cash earned with friends nearby. `HUDController` shows the active bonus, and `CharacterTagController` renders the Team badge. Friendship and proximity are never trusted from the client.
 
 ## Monetization
 
@@ -58,6 +65,7 @@ Each player uses the DataStore key `Player_<userId>` in the `FunstarBuildingGame
 {
     Cash = 0,
     TotalEarned = 0,
+    FriendEarned = 0,
     TotalBlocksPlaced = 0,
     Quests = {
         FirstSteps = true,
@@ -89,7 +97,8 @@ Build positions are stored relative to the plot origin. New fields are optional 
 - `PlotService`: plot generation, assignment, release, and ownership
 - `BuildService`: restoration, placement, removal, undo, clearing, validation, and serialization
 - `ProgressionService`: quest rewards, titles, stats replication, and leaderstats updates
-- `EconomyService`: leaderstats, passive income, and the double-money multiplier
+- `EconomyService`: leaderstats, passive income, and the double-money and friend multipliers
+- `FriendService`: mutual-friend checks, proximity tracking, and bonus replication
 - `NavigationService`: validated quick-travel destinations and cooldowns
 - `ShopService`: ownership checks, cache invalidation, and perk attributes
 - `WorldService`: generated ground, plaza, spawn, kiosk, lamps, scenery, and lighting
@@ -99,7 +108,13 @@ Build positions are stored relative to the plot origin. New fields are optional 
 - `ShopController`: pass catalog, Roblox price lookup, and purchase prompts
 - `HUDController`: Cash, plot state, controls, and notifications
 - `EffectsController` and `AmbientController`: placement feedback and ambient animation
-- `CharacterTagController`: builder titles, VIP tags, and VIP sparkles
+- `CharacterTagController`: builder titles, VIP tags, Team badge, and VIP sparkles
+
+## Promotional assets and CI
+
+`assets/` contains original code-generated artwork: a 512x512 experience icon, four 1920x1080 thumbnails, and three 512x512 game-pass icons. `tools/generate_assets.py` regenerates them deterministically with Pillow and the bundled Montserrat font (SIL Open Font License, see `assets/fonts/OFL.txt`). `tools/validate_assets.py` checks dimensions and PNG integrity. See `assets/README.md` for upload instructions.
+
+`.github/workflows/ci.yml` runs StyLua, Luau parsing, the progression and party tests, asset regeneration and validation, and a Rojo build on pull requests and pushes to `main`. The built place is uploaded as a short-lived artifact. Tool downloads are pinned by version and SHA-256.
 
 ## Current limits
 

@@ -107,14 +107,16 @@ local function createInterface()
         15
     )
 
-    questList = UIHelpers.createFrame(
-        panel,
-        "QuestList",
-        UDim2.new(0, 12, 0, 138),
-        UDim2.new(1, -24, 0, 230),
-        Color3.fromRGB(25, 30, 45),
-        1
-    )
+    questList = Instance.new("ScrollingFrame")
+    questList.Name = "QuestList"
+    questList.Position = UDim2.new(0, 12, 0, 138)
+    questList.Size = UDim2.new(1, -24, 0, 230)
+    questList.BackgroundTransparency = 1
+    questList.BorderSizePixel = 0
+    questList.ScrollBarThickness = 6
+    questList.CanvasSize = UDim2.new()
+    questList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    questList.Parent = panel
     UIHelpers.createListLayout(questList, 8)
 
     local footer = UIHelpers.createLabel(

@@ -7,6 +7,8 @@ local HUDController = {}
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local cashLabel
 local plotLabel
+local friendFrame
+local friendLabel
 local notificationFrame
 local notificationLabel
 local notificationVersion = 0
@@ -49,6 +51,27 @@ local function createInterface()
         UDim2.new(1, -28, 1, 0),
         17
     )
+
+    friendFrame = UIHelpers.createFrame(
+        screenGui,
+        "FriendFrame",
+        UDim2.new(0.5, -190, 0, 20),
+        UDim2.new(0, 380, 0, 48),
+        Color3.fromRGB(35, 85, 65),
+        0.1
+    )
+    friendFrame.Visible = false
+    friendLabel = UIHelpers.createLabel(
+        friendFrame,
+        "FriendLabel",
+        "",
+        UDim2.new(0, 12, 0, 0),
+        UDim2.new(1, -24, 1, 0),
+        17
+    )
+    friendLabel.Font = Enum.Font.GothamBold
+    friendLabel.TextColor3 = Color3.fromRGB(130, 255, 190)
+    friendLabel.TextXAlignment = Enum.TextXAlignment.Center
 
     local controlsFrame = UIHelpers.createFrame(
         screenGui,
@@ -114,6 +137,17 @@ function HUDController.init()
     remotes:WaitForChild(Config.RemoteNames.PlotAssigned).OnClientEvent:Connect(function(plotId)
         plotLabel.Text = "Plot #" .. plotId .. " assigned"
     end)
+
+    remotes
+        :WaitForChild(Config.RemoteNames.FriendBonusUpdated).OnClientEvent
+        :Connect(function(percent, count)
+            friendFrame.Visible = percent > 0
+            if percent > 0 then
+                local friendWord = count == 1 and "friend" or "friends"
+                friendLabel.Text =
+                    string.format("%d %s nearby  |  +%d%% income", count, friendWord, percent)
+            end
+        end)
 
     remotes:WaitForChild(Config.RemoteNames.Notify).OnClientEvent:Connect(showNotification)
 end

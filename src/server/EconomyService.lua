@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 
 local BuildService = require(script.Parent:WaitForChild("BuildService"))
+local FriendService = require(script.Parent:WaitForChild("FriendService"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 local ProgressionService = require(script.Parent:WaitForChild("ProgressionService"))
@@ -61,6 +62,7 @@ function EconomyService.init()
                     local profile = PlayerData.getProfile(player)
                     local plot = PlotService.getPlot(player)
                     if profile and plot then
+                        local friendBonusPercent = FriendService.getBonusPercent(player)
                         local blockCount = BuildService.getBlockCount(plot)
                         local countedBlocks = math.min(blockCount, Config.MaxIncomeBlocks)
                         local income = Config.BaseIncome + countedBlocks * Config.IncomePerBlock
@@ -68,8 +70,13 @@ function EconomyService.init()
                             income = income * 2
                         end
 
+                        income = math.floor(income * (1 + friendBonusPercent / 100) + 0.5)
                         profile.Cash = profile.Cash + income
                         profile.TotalEarned = profile.TotalEarned + income
+                        if friendBonusPercent > 0 then
+                            profile.FriendEarned = profile.FriendEarned + income
+                        end
+
                         updateCash(player, profile, income)
                         ProgressionService.onIncome(player, profile)
                     end

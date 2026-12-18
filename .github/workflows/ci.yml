@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements-assets.txt
+
+      - name: Install asset dependencies
+        run: python3 -m pip install -r tools/requirements-assets.txt
+
+      - name: Install Luau
+        run: |
+          curl --fail --location --silent --show-error --output /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.750/luau-ubuntu.zip
+          echo "4590dfc8af7dfcec163ab8a0947a5f90dbdca7bb5e12e2cb169dbe8f6e878cab  /tmp/luau.zip" | sha256sum --check --
+          mkdir -p /tmp/luau
+          unzip -q /tmp/luau.zip -d /tmp/luau
+          chmod +x /tmp/luau/luau /tmp/luau/luau-analyze /tmp/luau/luau-compile
+          echo "/tmp/luau" >> "$GITHUB_PATH"
+
+      - name: Install Rojo
+        run: |
+          curl --fail --location --silent --show-error --output /tmp/rojo.zip https://github.com/roblox/rojo/releases/download/v7.8.0/rojo-7.8.0-linux-x86_64.zip
+          echo "a49c4ea3e0ec04eef8c15a3549e2b601ba4f9225b161729b163f291690931681  /tmp/rojo.zip" | sha256sum --check --
+          mkdir -p /tmp/rojo
+          unzip -q /tmp/rojo.zip -d /tmp/rojo
+          chmod +x /tmp/rojo/rojo
+          echo "/tmp/rojo" >> "$GITHUB_PATH"
+
+      - name: Install StyLua
+        run: |
+          curl --fail --location --silent --show-error --output /tmp/stylua.zip https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64.zip
+          echo "0614b17b21f02f8ac6f39723c5a2f1920c3421ecefa4e5a79e0e7a871d821849  /tmp/stylua.zip" | sha256sum --check --
+          mkdir -p /tmp/stylua
+          unzip -q /tmp/stylua.zip -d /tmp/stylua
+          chmod +x /tmp/stylua/stylua
+          echo "/tmp/stylua" >> "$GITHUB_PATH"
+
+      - name: Validate formatting and Luau
+        run: |
+          stylua --check src tests
+          luau-compile --only-parse $(find src tests -name '*.lua' -type f | sort)
+          for test_file in tests/*Test.lua; do
+            luau "$test_file"
+          done
+
+      - name: Validate promotional assets
+        run: |
+          python3 -m py_compile tools/generate_assets.py tools/validate_assets.py
+          python3 tools/validate_assets.py
+          rm -rf /tmp/funstar-assets
+          python3 tools/generate_assets.py --output /tmp/funstar-assets
+          python3 tools/validate_assets.py --root /tmp/funstar-assets
+          diff -qr assets/game-passes /tmp/funstar-assets/game-passes
+          diff -qr assets/promotion /tmp/funstar-assets/promotion
+
+      - name: Build Roblox place
+        run: |
+          mkdir -p build
+          rojo build default.project.json --output build/FunstarBuild.rbxlx
+
+      - name: Upload Roblox place artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FunstarBuild
+          path: build/FunstarBuild.rbxlx
+          retention-days: 7

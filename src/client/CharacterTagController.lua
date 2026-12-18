@@ -8,6 +8,7 @@ local tags = {}
 local vipEffects = {}
 local vipAttribute = Config.GamePasses.VIPTag.Attribute
 local titleAttribute = "BuilderTitle"
+local teamAttribute = "TeamPlayer"
 
 local function removeTag(player)
     local tag = tags[player]
@@ -70,8 +71,9 @@ local function updateTag(player)
     end
 
     local isVip = player:GetAttribute(vipAttribute) == true
+    local isTeamPlayer = player:GetAttribute(teamAttribute) == true
     local title = player:GetAttribute(titleAttribute)
-    if not isVip and (not title or title == "") then
+    if not isVip and not isTeamPlayer and (not title or title == "") then
         return
     end
 
@@ -81,11 +83,18 @@ local function updateTag(player)
         return
     end
 
-    local text = isVip and ("VIP | " .. (title or "Builder")) or title
+    local text = title or "Builder"
+    if isVip then
+        text = "VIP | " .. text
+    end
+    if isTeamPlayer then
+        text = text .. " | Team"
+    end
+
     local billboard = Instance.new("BillboardGui")
     billboard.Name = "BuilderTag"
     billboard.Adornee = head
-    billboard.Size = UDim2.new(0, 220, 0, 50)
+    billboard.Size = UDim2.new(0, 240, 0, 50)
     billboard.StudsOffset = Vector3.new(0, 3, 0)
     billboard.AlwaysOnTop = true
     billboard.MaxDistance = 120
@@ -96,8 +105,9 @@ local function updateTag(player)
     label.Size = UDim2.fromScale(1, 1)
     label.Font = Enum.Font.GothamBold
     label.Text = text
-    label.TextSize = isVip and 22 or 20
-    label.TextColor3 = isVip and Color3.fromRGB(255, 215, 70) or Color3.fromRGB(120, 220, 255)
+    label.TextScaled = true
+    label.TextColor3 = isVip and Color3.fromRGB(255, 215, 70)
+        or (isTeamPlayer and Color3.fromRGB(130, 255, 190) or Color3.fromRGB(120, 220, 255))
     label.TextStrokeTransparency = 0
     label.Parent = billboard
 
@@ -116,6 +126,9 @@ local function watchPlayer(player)
         updateVisuals(player)
     end)
     player:GetAttributeChangedSignal(titleAttribute):Connect(function()
+        updateTag(player)
+    end)
+    player:GetAttributeChangedSignal(teamAttribute):Connect(function()
         updateTag(player)
     end)
 

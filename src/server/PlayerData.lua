@@ -17,6 +17,7 @@ local function createDefaultProfile()
     return {
         Cash = 0,
         TotalEarned = 0,
+        FriendEarned = 0,
         TotalBlocksPlaced = 0,
         Quests = {},
         PlotId = nil,
@@ -40,6 +41,7 @@ local function sanitizeProfile(data)
 
     profile.Cash = sanitizeNumber(data.Cash, 0)
     profile.TotalEarned = sanitizeNumber(data.TotalEarned, profile.Cash)
+    profile.FriendEarned = sanitizeNumber(data.FriendEarned, 0)
     profile.TotalBlocksPlaced = math.floor(sanitizeNumber(data.TotalBlocksPlaced, 0))
     profile.Quests = type(data.Quests) == "table" and data.Quests or {}
 

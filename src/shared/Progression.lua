@@ -32,6 +32,14 @@ Progression.Quests = {
         Goal = 1000,
         Reward = 250,
     },
+    {
+        Id = "BetterTogether",
+        Name = "Better Together",
+        Description = "Earn 500 Cash with nearby friends",
+        Metric = "FriendEarned",
+        Goal = 500,
+        Reward = 200,
+    },
 }
 
 function Progression.getTitle(totalEarned)
@@ -61,6 +69,8 @@ function Progression.getQuestProgress(profile, quest)
         value = profile.TotalBlocksPlaced or 0
     elseif quest.Metric == "Earned" then
         value = profile.TotalEarned or 0
+    elseif quest.Metric == "FriendEarned" then
+        value = profile.FriendEarned or 0
     end
     return math.min(value, quest.Goal)
 end

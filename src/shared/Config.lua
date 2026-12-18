@@ -48,6 +48,7 @@ Config.RemoteNames = {
     PlotAssigned = "PlotAssigned",
     CashUpdated = "CashUpdated",
     StatsUpdated = "StatsUpdated",
+    FriendBonusUpdated = "FriendBonusUpdated",
     BuildEffect = "BuildEffect",
     Notify = "Notify",
     ClientReady = "ClientReady",

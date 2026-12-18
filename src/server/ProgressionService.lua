@@ -30,6 +30,7 @@ local function createStats(profile)
     return {
         Cash = profile.Cash,
         TotalEarned = profile.TotalEarned,
+        FriendEarned = profile.FriendEarned,
         TotalBlocksPlaced = profile.TotalBlocksPlaced,
         Title = title.Name,
         NextTitleAt = nextTitle and nextTitle.RequiredEarned or -1,
@@ -54,6 +55,7 @@ function ProgressionService.sendStats(player)
     local stats = createStats(profile)
     local previousTitle = player:GetAttribute("BuilderTitle")
     player:SetAttribute("BuilderTitle", stats.Title)
+    player:SetAttribute("TeamPlayer", profile.Quests.BetterTogether == true)
 
     if previousTitle and previousTitle ~= stats.Title then
         notifyRemote:FireClient(player, "Title unlocked: " .. stats.Title .. "!")
