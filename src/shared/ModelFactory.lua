@@ -34,6 +34,28 @@ local function createLabel(parent, text, textColor)
     return label
 end
 
+local function createSparkles(parent, color, rate)
+    local emitter = Instance.new("ParticleEmitter")
+    emitter.Name = "Sparkles"
+    emitter.Color = ColorSequence.new(color)
+    emitter.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.15),
+        NumberSequenceKeypoint.new(0.7, 0.35),
+        NumberSequenceKeypoint.new(1, 0),
+    })
+    emitter.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.2),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    emitter.Lifetime = NumberRange.new(0.6, 1.2)
+    emitter.Rate = rate
+    emitter.Speed = NumberRange.new(0.5, 1.5)
+    emitter.SpreadAngle = Vector2.new(180, 180)
+    emitter.EmissionDirection = Enum.NormalId.Top
+    emitter.Parent = parent
+    return emitter
+end
+
 function ModelFactory.createBlock(itemId, item)
     local part = Instance.new("Part")
     part.Name = item.DisplayName
@@ -41,10 +63,19 @@ function ModelFactory.createBlock(itemId, item)
     part.Color = item.Color
     part.Material = item.Material
     part.Shape = item.Shape
+    part.Transparency = item.Transparency or 0
     part.Anchored = true
     part.TopSurface = Enum.SurfaceType.Smooth
     part.BottomSurface = Enum.SurfaceType.Smooth
     part:SetAttribute("ItemId", itemId)
+
+    if item.Rainbow then
+        part:SetAttribute("Rainbow", true)
+    end
+    if item.Sparkle then
+        part:SetAttribute("Sparkle", true)
+        createSparkles(part, item.Color, 5)
+    end
     return part
 end
 
@@ -209,6 +240,7 @@ function ModelFactory.createCrystal(position, scale)
     light.Range = 24 * scale
     light.Color = Color3.fromRGB(190, 85, 255)
     light.Parent = crystal
+    createSparkles(crystal, Color3.fromRGB(190, 85, 255), 4)
 
     for _, xOffset in ipairs({ -2.2, 2.2 }) do
         local shard = createPart(
@@ -308,6 +340,86 @@ function ModelFactory.createLamp(position)
     light.Color = Color3.fromRGB(255, 240, 170)
     light.Parent = bulb
 
+    return model
+end
+
+function ModelFactory.createFountain(position)
+    local model = Instance.new("Model")
+    model.Name = "GeneratedFountain"
+
+    local base = createPart(
+        model,
+        "Base",
+        Vector3.new(16, 2, 16),
+        CFrame.new(position + Vector3.new(0, 1, 0)),
+        Color3.fromRGB(110, 120, 140),
+        Enum.Material.Concrete,
+        Enum.PartType.Cylinder
+    )
+    model.PrimaryPart = base
+
+    local water = createPart(
+        model,
+        "Water",
+        Vector3.new(12, 0.4, 12),
+        CFrame.new(position + Vector3.new(0, 2.2, 0)),
+        Color3.fromRGB(70, 180, 255),
+        Enum.Material.SmoothPlastic,
+        Enum.PartType.Cylinder
+    )
+    water.Transparency = 0.25
+    water.CanCollide = false
+
+    createPart(
+        model,
+        "Pedestal",
+        Vector3.new(2, 2, 2),
+        CFrame.new(position + Vector3.new(0, 3, 0)),
+        Color3.fromRGB(130, 140, 160),
+        Enum.Material.Metal,
+        Enum.PartType.Cylinder
+    )
+
+    local crystal = ModelFactory.createCrystal(position + Vector3.new(0, 4, 0), 0.65)
+    crystal.Parent = model
+    return model
+end
+
+function ModelFactory.createBench(position, rotation)
+    local model = Instance.new("Model")
+    model.Name = "GeneratedBench"
+
+    local seat = createPart(
+        model,
+        "Seat",
+        Vector3.new(6, 1, 2),
+        CFrame.new(0, 1.5, 0),
+        Color3.fromRGB(145, 95, 55),
+        Enum.Material.Wood
+    )
+    model.PrimaryPart = seat
+
+    createPart(
+        model,
+        "Back",
+        Vector3.new(6, 3, 0.5),
+        CFrame.new(0, 3, -0.75),
+        Color3.fromRGB(145, 95, 55),
+        Enum.Material.Wood
+    )
+
+    for _, xOffset in ipairs({ -2.4, 2.4 }) do
+        createPart(
+            model,
+            "Leg",
+            Vector3.new(0.5, 1.5, 1.5),
+            CFrame.new(xOffset, 0.75, 0),
+            Color3.fromRGB(55, 60, 70),
+            Enum.Material.Metal
+        )
+    end
+
+    model:PivotTo(CFrame.new(position) * CFrame.Angles(0, math.rad(rotation), 0))
     return model
 end
 

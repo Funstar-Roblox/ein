@@ -25,6 +25,19 @@ function WorldService.init()
     local kiosk = ModelFactory.createKiosk(Vector3.new(0, 0, 125))
     kiosk.Parent = world
 
+    local fountain = ModelFactory.createFountain(Vector3.new(-35, 0, 145))
+    fountain.Parent = world
+
+    local benches = {
+        { Vector3.new(-52, 0, 145), 90 },
+        { Vector3.new(-35, 0, 162), 0 },
+        { Vector3.new(-18, 0, 145), -90 },
+    }
+    for _, benchData in ipairs(benches) do
+        local bench = ModelFactory.createBench(benchData[1], benchData[2])
+        bench.Parent = world
+    end
+
     for _, xOffset in ipairs({ -18, 18 }) do
         for _, zOffset in ipairs({ 138, 162 }) do
             local lamp = ModelFactory.createLamp(Vector3.new(xOffset, 0, zOffset))
@@ -62,9 +75,33 @@ function WorldService.init()
         end
     end
 
+    for _, effectName in ipairs({ "GameBloom", "GameColorCorrection" }) do
+        local existingEffect = Lighting:FindFirstChild(effectName)
+        if existingEffect then
+            existingEffect:Destroy()
+        end
+    end
+
     Workspace.FallenPartsDestroyHeight = -100
     Lighting.Ambient = Color3.fromRGB(90, 90, 110)
     Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 140)
+    Lighting.ClockTime = 14
+    Lighting.Brightness = 2
+    Lighting.GlobalShadows = true
+
+    local bloom = Instance.new("BloomEffect")
+    bloom.Name = "GameBloom"
+    bloom.Intensity = 0.35
+    bloom.Size = 24
+    bloom.Threshold = 1.2
+    bloom.Parent = Lighting
+
+    local correction = Instance.new("ColorCorrectionEffect")
+    correction.Name = "GameColorCorrection"
+    correction.Saturation = 0.18
+    correction.Contrast = 0.05
+    correction.Brightness = 0.02
+    correction.Parent = Lighting
 end
 
 return WorldService
