@@ -1,5 +1,5 @@
 {
-  "name": "funstar-building-game",
+  "name": "build-a-carnival",
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {

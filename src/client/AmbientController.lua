@@ -3,6 +3,7 @@ local Workspace = game:GetService("Workspace")
 
 local AmbientController = {}
 local crystals = {}
+local mascots = {}
 local rainbowParts = {}
 local elapsed = 0
 
@@ -11,7 +12,17 @@ local function getPhase(position)
 end
 
 local function register(instance)
-    if instance:IsA("Model") and instance.Name == "GeneratedCrystal" and instance.PrimaryPart then
+    if instance:IsA("Model") and instance:GetAttribute("Mascot") and instance.PrimaryPart then
+        local pivot = instance:GetPivot()
+        mascots[instance] = {
+            BaseCFrame = pivot,
+            Phase = getPhase(pivot.Position),
+        }
+    elseif
+        instance:IsA("Model")
+        and instance.Name == "GeneratedCrystal"
+        and instance.PrimaryPart
+    then
         local pivot = instance:GetPivot()
         crystals[instance] = {
             BaseCFrame = pivot,
@@ -26,6 +37,7 @@ end
 
 local function unregister(instance)
     crystals[instance] = nil
+    mascots[instance] = nil
     rainbowParts[instance] = nil
 end
 
@@ -50,6 +62,16 @@ function AmbientController.init()
 
     RunService.RenderStepped:Connect(function(deltaTime)
         elapsed = elapsed + deltaTime
+
+        for model, data in pairs(mascots) do
+            if model.Parent then
+                local bob = math.sin(elapsed * 2 + data.Phase) * 0.25
+                local sway = math.sin(elapsed * 1.2 + data.Phase) * 0.12
+                model:PivotTo(data.BaseCFrame * CFrame.new(0, bob, 0) * CFrame.Angles(0, sway, 0))
+            else
+                mascots[model] = nil
+            end
+        end
 
         for model, data in pairs(crystals) do
             if model.Parent then

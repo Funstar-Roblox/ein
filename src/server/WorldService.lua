@@ -22,6 +22,15 @@ function WorldService.init()
     local spawn = ModelFactory.createSpawnPlatform(Vector3.new(0, 0, 150))
     spawn.Parent = world
 
+    local brandSign = ModelFactory.createBrandSign(Vector3.new(0, 0, 170))
+    brandSign.Parent = world
+
+    local mascot = ModelFactory.createMascot(Vector3.new(28, 0, 145), 1.15)
+    mascot.Parent = world
+
+    local tent = ModelFactory.createTent(Vector3.new(75, 0, 145), 1.1)
+    tent.Parent = world
+
     local kiosk = ModelFactory.createKiosk(Vector3.new(0, 0, 125))
     kiosk.Parent = world
 
@@ -83,9 +92,9 @@ function WorldService.init()
     end
 
     Workspace.FallenPartsDestroyHeight = -100
-    Lighting.Ambient = Color3.fromRGB(90, 90, 110)
-    Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 140)
-    Lighting.ClockTime = 14
+    Lighting.Ambient = Color3.fromRGB(110, 90, 140)
+    Lighting.OutdoorAmbient = Color3.fromRGB(150, 120, 140)
+    Lighting.ClockTime = 17.5
     Lighting.Brightness = 2
     Lighting.GlobalShadows = true
 

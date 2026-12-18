@@ -20,7 +20,7 @@ luau-compile --only-parse $(find src tests -name '*.lua' -type f | sort)
 luau tests/ProgressionTest.lua
 luau tests/PartyTest.lua
 python3 tools/validate_assets.py
-rojo build default.project.json --output build/FunstarBuild.rbxlx
+rojo build default.project.json --output build/BuildACarnival.rbxlx
 ```
 
 GitHub Actions runs these checks on pull requests and pushes to `main`. If you change the promotional artwork, also regenerate and validate it:
@@ -31,4 +31,4 @@ python3 tools/generate_assets.py
 python3 tools/validate_assets.py
 ```
 
-Roblox Studio runtime testing is still required for building, DataStores, friendship checks, particles, sounds, teleports, and game-pass purchases.
+Roblox Studio runtime testing is still required for building, DataStores, friendship checks, Pip's animation, the big-top and carnival arch, particles, sounds, teleports, and game-pass purchases.

@@ -16,12 +16,17 @@ local Config = {
     TeleportCooldown = 2,
 }
 
+Config.GameName = "Build A Carnival"
+Config.Tagline = "Build the fun. Share the spark."
+Config.WorldName = "the Patchwork"
+Config.MascotName = "Pip"
+
 Config.GamePasses = {
     DoubleMoney = {
         Id = 0,
         Attribute = "DoubleMoney",
         Name = "2x Money",
-        Description = "Permanently doubles the Cash your plot generates.",
+        Description = "Permanently doubles the Cash your attractions generate.",
     },
     VIPTag = {
         Id = 0,

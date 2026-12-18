@@ -96,19 +96,20 @@ local function createInterface()
     local title = UIHelpers.createLabel(
         panel,
         "Title",
-        "ROBUX SHOP",
+        string.upper(Config.MascotName) .. "'S SUPPLY SHOP",
         UDim2.new(0, 12, 0, 8),
         UDim2.new(1, -24, 0, 36),
         22
     )
     title.Font = Enum.Font.GothamBold
+    title.TextScaled = true
     title.TextXAlignment = Enum.TextXAlignment.Center
     title.TextColor3 = Color3.fromRGB(255, 220, 90)
 
     statusLabel = UIHelpers.createLabel(
         panel,
         "Status",
-        "Fixed-price game passes. Cash is not accepted.",
+        "Fixed-price game passes. Ticket Cash is not accepted.",
         UDim2.new(0, 12, 0, 48),
         UDim2.new(1, -24, 0, 64),
         14

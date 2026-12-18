@@ -184,18 +184,19 @@ local function createInterface()
     local title = UIHelpers.createLabel(
         panel,
         "Title",
-        "BUILD MENU",
+        "BUILD YOUR ATTRACTION",
         UDim2.new(0, 12, 0, 8),
         UDim2.new(1, -24, 0, 36),
         22
     )
     title.Font = Enum.Font.GothamBold
+    title.TextScaled = true
     title.TextXAlignment = Enum.TextXAlignment.Center
 
     statusLabel = UIHelpers.createLabel(
         panel,
         "Status",
-        "Choose a building piece.",
+        "Choose an attraction piece.",
         UDim2.new(0, 12, 0, 48),
         UDim2.new(1, -24, 0, 52),
         14

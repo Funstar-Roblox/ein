@@ -16,6 +16,9 @@ PURPLE = (181, 102, 255)
 GREEN = (94, 230, 168)
 PINK = (255, 110, 180)
 ORANGE = (255, 145, 75)
+GAME_NAME = "BUILD A CARNIVAL"
+TAGLINE = "BUILD THE FUN. SHARE THE SPARK."
+WORLD_NAME = "THE PATCHWORK"
 
 
 @lru_cache(maxsize=None)
@@ -107,6 +110,122 @@ def draw_cube(image, center, size, color, outline=True):
         draw.line(right + [right[0]], fill=edge, width=max(2, int(s * 0.025)), joint="curve")
 
 
+def draw_mascot(image, center, scale=1.0, color=CYAN):
+    draw = ImageDraw.Draw(image, "RGBA")
+    x, y = center
+    s = scale
+    draw.line((x, y - 95 * s, x, y - 65 * s), fill=(*GOLD, 255), width=max(2, int(6 * s)))
+    draw_star(image, (x, y - 112 * s), 26 * s, 11 * s, GOLD)
+    draw.rounded_rectangle(
+        (x - 105 * s, y - 15 * s, x - 78 * s, y + 45 * s),
+        radius=max(2, int(12 * s)),
+        fill=(*shade(color, 0.75), 255),
+    )
+    draw.rounded_rectangle(
+        (x + 78 * s, y - 15 * s, x + 105 * s, y + 45 * s),
+        radius=max(2, int(12 * s)),
+        fill=(*shade(color, 0.75), 255),
+    )
+    for foot_x in (x - 45 * s, x + 45 * s):
+        draw.rounded_rectangle(
+            (foot_x - 28 * s, y + 55 * s, foot_x + 28 * s, y + 92 * s),
+            radius=max(2, int(12 * s)),
+            fill=(50, 105, 160, 255),
+        )
+    draw.rounded_rectangle(
+        (x - 82 * s, y - 72 * s, x + 82 * s, y + 82 * s),
+        radius=max(2, int(24 * s)),
+        fill=(*shade(color, 0.55), 255),
+    )
+    draw.rounded_rectangle(
+        (x - 78 * s, y - 82 * s, x + 78 * s, y + 68 * s),
+        radius=max(2, int(22 * s)),
+        fill=(*color, 255),
+        outline=(*shade(color, 1.2), 255),
+        width=max(2, int(4 * s)),
+    )
+    draw.rounded_rectangle(
+        (x - 58 * s, y - 66 * s, x + 58 * s, y - 50 * s),
+        radius=max(2, int(8 * s)),
+        fill=(255, 255, 255, 35),
+    )
+    for eye_x in (x - 30 * s, x + 30 * s):
+        draw.ellipse(
+            (eye_x - 9 * s, y - 20 * s, eye_x + 9 * s, y + 8 * s),
+            fill=(*NAVY, 255),
+        )
+        draw.ellipse(
+            (eye_x - 4 * s, y - 15 * s, eye_x + 1 * s, y - 9 * s),
+            fill=(255, 255, 255, 230),
+        )
+    for cheek_x in (x - 52 * s, x + 52 * s):
+        draw.ellipse(
+            (cheek_x - 12 * s, y + 10 * s, cheek_x + 12 * s, y + 24 * s),
+            fill=(*PINK, 90),
+        )
+    draw.arc(
+        (x - 25 * s, y + 2 * s, x + 25 * s, y + 34 * s),
+        10,
+        170,
+        fill=(*NAVY, 255),
+        width=max(2, int(5 * s)),
+    )
+    draw.polygon(
+        [(x, y + 48 * s), (x - 30 * s, y + 35 * s), (x - 30 * s, y + 61 * s)],
+        fill=(*PINK, 255),
+    )
+    draw.polygon(
+        [(x, y + 48 * s), (x + 30 * s, y + 35 * s), (x + 30 * s, y + 61 * s)],
+        fill=(*PURPLE, 255),
+    )
+    draw.ellipse(
+        (x - 8 * s, y + 40 * s, x + 8 * s, y + 56 * s),
+        fill=(*GOLD, 255),
+    )
+
+
+def draw_tent(image, center, scale=1.0):
+    draw = ImageDraw.Draw(image, "RGBA")
+    x, y = center
+    s = scale
+    draw.rounded_rectangle(
+        (x - 105 * s, y - 10 * s, x + 105 * s, y + 130 * s),
+        radius=max(2, int(12 * s)),
+        fill=(*shade(PURPLE, 0.55), 255),
+    )
+    segments = [(-130, -65, CYAN), (-65, 0, GOLD), (0, 65, PURPLE), (65, 130, CYAN)]
+    for left, right, color in segments:
+        draw.polygon(
+            [
+                (x, y - 160 * s),
+                (x + left * s, y + 10 * s),
+                (x + right * s, y + 10 * s),
+            ],
+            fill=(*color, 255),
+        )
+    draw.line(
+        [(x - 130 * s, y + 10 * s), (x, y - 160 * s), (x + 130 * s, y + 10 * s)],
+        fill=(255, 255, 255, 180),
+        width=max(2, int(4 * s)),
+        joint="curve",
+    )
+    draw.rounded_rectangle(
+        (x - 42 * s, y + 45 * s, x + 42 * s, y + 130 * s),
+        radius=max(2, int(30 * s)),
+        fill=(*NAVY, 255),
+        outline=(*GOLD, 255),
+        width=max(2, int(4 * s)),
+    )
+    draw_text(image, (x, y + 70 * s), "FUN", max(8, int(24 * s)), GOLD, 900, "mm")
+    draw.line((x, y - 160 * s, x, y - 195 * s), fill=(*GOLD, 255), width=max(2, int(4 * s)))
+    draw_star(image, (x, y - 205 * s), 20 * s, 9 * s, GOLD)
+    draw.line(
+        (x - 110 * s, y + 130 * s, x + 110 * s, y + 130 * s),
+        fill=(*GOLD, 255),
+        width=max(2, int(6 * s)),
+    )
+
+
 def draw_platform(image, center, scale=1.0):
     draw = ImageDraw.Draw(image, "RGBA")
     x, y = center
@@ -189,18 +308,20 @@ def thumbnail_base(top=(20, 27, 52), bottom=(10, 14, 29)):
 
 def draw_logo(image, x, y, compact=False):
     scale = 0.72 if compact else 1.0
-    draw_star(image, (x + 34 * scale, y + 42 * scale), 34 * scale, 15 * scale, GOLD)
-    draw_text(image, (x + 86 * scale, y), "FUNSTAR", int(82 * scale), WHITE, 900)
-    draw_text(image, (x + 86 * scale, y + 82 * scale), "BUILD", int(122 * scale), CYAN, 900)
+    draw_mascot(image, (x + 65 * scale, y + 85 * scale), 0.55 * scale)
+    draw_text(image, (x + 150 * scale, y), "BUILD A", int(38 * scale), GOLD, 800)
+    draw_text(image, (x + 150 * scale, y + 42 * scale), "CARNIVAL", int(88 * scale), CYAN, 900)
+    draw_text(image, (x + 150 * scale, y + 140 * scale), TAGLINE, int(22 * scale), MUTED, 600)
 
 
 def generate_double_money(output):
     image = icon_base((29, 46, 78), (14, 20, 38), GOLD)
+    draw_mascot(image, (92, 326), 0.34)
     draw_coin(image, (256, 225), 148)
     draw_star(image, (92, 110), 28, 12, CYAN)
     draw_star(image, (420, 130), 22, 9, WHITE)
     draw_text(image, (256, 420), "2x MONEY", 54, WHITE, 900, "mm", 2)
-    draw_text(image, (256, 470), "DOUBLE PLOT INCOME", 22, GOLD, 700, "mm")
+    draw_text(image, (256, 470), "DOUBLE ATTRACTION INCOME", 20, GOLD, 700, "mm")
     image.save(output / "game-passes/double-money.png", optimize=True)
 
 
@@ -230,38 +351,36 @@ def generate_exclusive(output):
 
 
 def generate_experience_icon(output):
-    image = icon_base((24, 45, 75), (13, 18, 35), CYAN)
-    draw_platform(image, (256, 300), 0.55)
-    draw_cube(image, (190, 245), 62, CYAN)
-    draw_cube(image, (300, 220), 72, PURPLE)
-    draw_cube(image, (355, 300), 48, GOLD)
-    draw_star(image, (390, 105), 34, 14, GOLD)
-    draw_text(image, (256, 420), "FUNSTAR", 54, WHITE, 900, "mm", 2)
-    draw_text(image, (256, 474), "BUILD", 46, CYAN, 900, "mm")
+    image = icon_base((35, 24, 70), (13, 18, 38), PURPLE)
+    draw_tent(image, (256, 275), 0.72)
+    draw_mascot(image, (256, 300), 0.62)
+    draw_text(image, (256, 410), "BUILD A", 24, GOLD, 800, "mm", 2)
+    draw_text(image, (256, 460), "CARNIVAL", 48, CYAN, 900, "mm", 2)
     image.save(output / "promotion/experience-icon.png", optimize=True)
 
 
 def generate_main_thumbnail(output):
-    image = thumbnail_base()
-    draw_logo(image, 110, 170)
-    draw_text(image, (116, 440), "BUILD. EARN. CREATE TOGETHER.", 34, MUTED, 600)
+    image = thumbnail_base((35, 24, 70), (13, 18, 38))
+    draw_logo(image, 110, 130)
+    draw_text(image, (116, 420), "WELCOME TO " + WORLD_NAME, 34, GOLD, 700)
     x = 116
     for label, color in (("BUILD", CYAN), ("EARN", GOLD), ("TOGETHER", GREEN)):
-        x += draw_pill(image, (x, 510), label, color, 25) + 18
-    draw_text(image, (116, 640), "12 persistent plots", 32, WHITE, 700)
-    draw_text(image, (116, 690), "Quests, titles, undo and quick travel", 28, MUTED, 500)
-    draw_text(image, (116, 740), "Original code-generated 3D world", 28, MUTED, 500)
-    draw_platform(image, (1390, 690), 1.25)
-    draw_cube(image, (1230, 540), 105, CYAN)
-    draw_cube(image, (1450, 480), 125, PURPLE)
-    draw_cube(image, (1580, 610), 82, GOLD)
-    draw_crystal(image, (1330, 360), 0.72, PINK)
-    draw_avatar(image, (1640, 660), 0.72, GREEN, vip=True)
-    draw_avatar(image, (1120, 700), 0.65, ORANGE)
+        x += draw_pill(image, (x, 490), label, color, 25) + 18
+    draw_text(image, (116, 620), "Persistent attraction plots", 32, WHITE, 700)
+    draw_text(image, (116, 675), "Quests, titles, undo and quick travel", 32, WHITE, 600)
+    draw_text(image, (116, 730), "Meet Pip and build with friends", 32, WHITE, 600)
+    draw_tent(image, (1400, 500), 1.05)
+    draw_platform(image, (1390, 800), 1.25)
+    draw_mascot(image, (1390, 690), 0.85)
+    draw_cube(image, (1190, 650), 72, CYAN)
+    draw_cube(image, (1600, 640), 82, PURPLE)
+    draw_crystal(image, (1260, 420), 0.62, PINK)
+    draw_avatar(image, (1660, 700), 0.72, GREEN, vip=True)
+    draw_avatar(image, (1110, 720), 0.65, ORANGE)
     draw_coin(image, (1650, 250), 72)
     draw_star(image, (1110, 260), 38, 16, GOLD)
     draw_star(image, (1760, 420), 28, 12, CYAN)
-    draw_text(image, (110, 980), "FUNSTAR BUILD  |  ROBLOX BUILDING SANDBOX", 26, MUTED, 600)
+    draw_text(image, (110, 850), GAME_NAME + "  |  " + TAGLINE, 24, MUTED, 600)
     image.save(output / "promotion/thumbnail-main.png", optimize=True)
 
 
@@ -270,7 +389,7 @@ def generate_progression_thumbnail(output):
     draw_logo(image, 100, 70, compact=True)
     draw = ImageDraw.Draw(image, "RGBA")
     draw.rounded_rectangle((100, 250, 900, 960), radius=36, fill=(*PANEL, 242), outline=(*CYAN, 90), width=3)
-    draw_text(image, (150, 300), "BUILDER PROGRESS", 38, WHITE, 800)
+    draw_text(image, (150, 300), "PARK PROGRESS", 38, WHITE, 800)
     draw_text(image, (150, 360), "Title: Architect", 30, CYAN, 700)
     quests = [("First Steps", 5, 5, GREEN), ("Getting Creative", 18, 25, GOLD), ("Better Together", 320, 500, PURPLE)]
     for index, (name, progress, goal, color) in enumerate(quests):
@@ -280,42 +399,47 @@ def generate_progression_thumbnail(output):
         draw_text(image, (820, y + 22), f"{progress}/{goal}", 24, color, 700, "ra")
         draw.rounded_rectangle((170, y + 72, 830, y + 90), radius=9, fill=(20, 26, 45, 255))
         draw.rounded_rectangle((170, y + 72, 170 + 660 * progress / goal, y + 90), radius=9, fill=(*color, 255))
-    draw_text(image, (1020, 290), "EARN. UNLOCK.", 76, WHITE, 900)
-    draw_text(image, (1020, 390), "BECOME A LEGEND", 62, GOLD, 900)
-    draw_text(image, (1020, 500), "Automatic quest rewards", 32, MUTED, 500)
+    draw_text(image, (1020, 290), "EVERY QUEST.", 76, WHITE, 900)
+    draw_text(image, (1020, 390), "MORE CASH.", 62, GOLD, 900)
+    draw_text(image, (1020, 500), "Automatic quest rewards", 36, WHITE, 600)
     for index, (title, color) in enumerate((("NEWCOMER", MUTED), ("BUILDER", CYAN), ("ARCHITECT", PURPLE), ("LEGEND", GOLD))):
         draw_pill(image, (1020, 580 + index * 86), title, color, 25, NAVY if color != MUTED else NAVY)
-    draw_coin(image, (1640, 820), 105, "+$")
+    draw_mascot(image, (1640, 820), 0.75)
     image.save(output / "promotion/thumbnail-progression.png", optimize=True)
 
 
 def generate_friends_thumbnail(output):
     image = thumbnail_base((18, 42, 55), (12, 18, 34))
-    draw_text(image, (110, 180), "BETTER", 100, WHITE, 900)
-    draw_text(image, (110, 295), "TOGETHER", 100, CYAN, 900)
-    draw_text(image, (116, 445), "Play nearby with Roblox friends", 34, MUTED, 500)
-    draw_pill(image, (116, 530), "+10% INCOME PER FRIEND", GREEN, 28)
-    draw_pill(image, (116, 610), "+30% MAX PARTY BONUS", GOLD, 28)
-    draw_text(image, (116, 730), "Complete the Better Together quest", 30, WHITE, 600)
-    draw_text(image, (116, 780), "and earn the Team badge", 30, WHITE, 600)
+    draw_logo(image, 110, 45, compact=True)
+    draw_text(image, (110, 230), "BETTER", 100, WHITE, 900)
+    draw_text(image, (110, 345), "TOGETHER", 100, CYAN, 900)
+    draw_text(image, (116, 475), "Build nearby with Roblox friends", 34, MUTED, 500)
+    draw_pill(image, (116, 560), "+10% INCOME PER FRIEND", GREEN, 28)
+    draw_pill(image, (116, 640), "+30% MAX PARTY BONUS", GOLD, 28)
+    draw_text(image, (116, 750), "Complete the Better Together quest", 34, WHITE, 600)
+    draw_text(image, (116, 800), "and earn the Team badge", 34, WHITE, 600)
+    draw_tent(image, (1360, 450), 0.65)
     draw = ImageDraw.Draw(image, "RGBA")
     draw.line((1210, 430, 1510, 430, 1360, 710, 1210, 430), fill=(*CYAN, 130), width=6)
-    draw_platform(image, (1360, 790), 0.95)
-    draw_avatar(image, (1210, 400), 0.9, CYAN)
-    draw_avatar(image, (1510, 400), 0.9, PURPLE, vip=True)
-    draw_avatar(image, (1360, 650), 0.9, GREEN)
+    draw_platform(image, (1360, 830), 0.95)
+    draw_avatar(image, (1210, 430), 0.75, CYAN)
+    draw_avatar(image, (1510, 430), 0.75, PURPLE, vip=True)
+    draw_mascot(image, (1360, 680), 0.62)
     draw.ellipse((1460, 650, 1740, 930), fill=(*GOLD, 245), outline=(255, 244, 180, 255), width=5)
     draw_text(image, (1600, 770), "+30%", 68, NAVY, 900, "mm")
     draw_text(image, (1600, 850), "PARTY", 30, NAVY, 800, "mm")
     draw_star(image, (1130, 210), 34, 14, GOLD)
     draw_star(image, (1710, 260), 28, 12, CYAN)
+    draw_text(image, (110, 880), TAGLINE, 30, WHITE, 600)
     image.save(output / "promotion/thumbnail-friends.png", optimize=True)
 
 
 def generate_shop_thumbnail(output):
     image = thumbnail_base((35, 24, 58), (13, 15, 30))
-    draw_text(image, (100, 90), "POWER UP YOUR PLOT", 76, WHITE, 900)
+    draw_text(image, (100, 90), "POWER UP YOUR MIDWAY", 76, WHITE, 900)
     draw_text(image, (104, 190), "FIXED-PRICE ROBUX GAME PASSES", 30, GOLD, 700)
+    draw_text(image, (104, 240), "PIP'S SUPPLY SHOP", 24, MUTED, 600)
+    draw_mascot(image, (1740, 150), 0.55)
     cards = [
         ("double-money.png", "2x MONEY", "Double passive income", GOLD),
         ("vip-tag.png", "VIP TAG", "Gold tag and sparkles", CYAN),
@@ -333,9 +457,75 @@ def generate_shop_thumbnail(output):
     image.save(output / "promotion/thumbnail-shop.png", optimize=True)
 
 
+def generate_main_banner(output):
+    image = thumbnail_base((35, 24, 70), (13, 18, 38))
+    draw_logo(image, 130, 170)
+    draw_text(image, (136, 450), "BUILD ATTRACTIONS. EARN TICKETS.", 38, WHITE, 800)
+    x = 136
+    for label, color in (("12 PLOTS", CYAN), ("QUESTS", GOLD), ("FRIEND BONUSES", GREEN)):
+        x += draw_pill(image, (x, 530), label, color, 25) + 18
+    draw_text(image, (136, 650), "Persistent plots. Automatic quests. Room for friends.", 34, WHITE, 600)
+    draw_tent(image, (1420, 480), 1.25)
+    draw_platform(image, (1400, 850), 1.3)
+    draw_mascot(image, (1400, 710), 0.95)
+    draw_avatar(image, (1690, 730), 0.75, GREEN, vip=True)
+    draw_avatar(image, (1130, 740), 0.7, ORANGE)
+    draw_star(image, (1120, 250), 38, 16, GOLD)
+    draw_star(image, (1760, 300), 28, 12, CYAN)
+    image.save(output / "banners/banner-main.png", optimize=True)
+
+
+def generate_attractions_banner(output):
+    image = thumbnail_base((24, 45, 75), (13, 18, 38))
+    draw_text(image, (120, 130), "WELCOME TO THE MIDWAY", 88, WHITE, 900)
+    draw_text(image, (124, 250), "Build pieces to grow your attraction income.", 34, MUTED, 500)
+    cards = [
+        (120, "PIP'S BIG TOP", CYAN),
+        (700, "NEON CRYSTALS", PURPLE),
+        (1280, "RAINBOW BLOCKS", PINK),
+    ]
+    for x, label, color in cards:
+        draw = ImageDraw.Draw(image, "RGBA")
+        draw.rounded_rectangle(
+            (x, 370, x + 500, 800),
+            radius=34,
+            fill=(*PANEL, 242),
+            outline=(*color, 130),
+            width=4,
+        )
+        draw_text(image, (x + 250, 735), label, 30, color, 800, "mm")
+    draw_tent(image, (370, 545), 0.55)
+    draw_crystal(image, (950, 545), 0.72, PURPLE)
+    draw_cube(image, (1530, 555), 95, PINK)
+    draw_star(image, (1660, 455), 34, 14, GOLD)
+    draw_mascot(image, (1740, 880), 0.55)
+    image.save(output / "banners/banner-attractions.png", optimize=True)
+
+
+def generate_friends_banner(output):
+    image = thumbnail_base((18, 42, 55), (12, 18, 34))
+    draw_text(image, (120, 140), "BRING YOUR CREW", 92, WHITE, 900)
+    draw_text(image, (124, 270), "Nearby friends make every attraction earn more.", 34, MUTED, 500)
+    draw_pill(image, (124, 360), "+10% INCOME PER FRIEND", GREEN, 28)
+    draw_pill(image, (124, 440), "+30% MAX PARTY BONUS", GOLD, 28)
+    draw_text(image, (124, 580), "Better Together quest", 34, WHITE, 700)
+    draw_text(image, (124, 640), "Complete it and earn a Team badge", 30, MUTED, 500)
+    draw_tent(image, (1390, 480), 0.95)
+    draw_platform(image, (1390, 850), 1.15)
+    draw_avatar(image, (1200, 650), 0.85, CYAN)
+    draw_avatar(image, (1580, 650), 0.85, PURPLE, vip=True)
+    draw_mascot(image, (1390, 710), 0.75)
+    draw = ImageDraw.Draw(image, "RGBA")
+    draw.ellipse((1630, 360, 1870, 600), fill=(*GOLD, 245), outline=(255, 244, 180, 255), width=5)
+    draw_text(image, (1750, 465), "+30%", 58, NAVY, 900, "mm")
+    draw_text(image, (1750, 535), "PARTY", 26, NAVY, 800, "mm")
+    image.save(output / "banners/banner-friends.png", optimize=True)
+
+
 def generate_all(output):
     (output / "game-passes").mkdir(parents=True, exist_ok=True)
     (output / "promotion").mkdir(parents=True, exist_ok=True)
+    (output / "banners").mkdir(parents=True, exist_ok=True)
     generate_double_money(output)
     generate_vip(output)
     generate_exclusive(output)
@@ -344,6 +534,9 @@ def generate_all(output):
     generate_progression_thumbnail(output)
     generate_friends_thumbnail(output)
     generate_shop_thumbnail(output)
+    generate_main_banner(output)
+    generate_attractions_banner(output)
+    generate_friends_banner(output)
 
 
 def main():
@@ -351,7 +544,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "assets")
     args = parser.parse_args()
     generate_all(args.output)
-    print(f"Generated 8 assets in {args.output}")
+    print(f"Generated 11 assets in {args.output}")
 
 
 if __name__ == "__main__":

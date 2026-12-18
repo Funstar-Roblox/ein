@@ -1,27 +1,31 @@
-# Design
+# Build A Carnival design
+
+**Build the fun. Share the spark.**
+
+Build A Carnival is a colorful carnival tycoon set in the Patchwork. Players construct attractions on persistent plots and earn ticket Cash from them. Pip, a star-topped ringmaster cube, welcomes players, animates beside the spawn plaza, and appears throughout the promotional artwork.
 
 ## Gameplay loop
 
-1. The server generates a shared world, fountain plaza, and 12 plots.
+1. The server generates the Patchwork, a fountain plaza, striped big-top, carnival arch, animated Pip mascot, and 12 attraction plots.
 2. A joining player loads their profile and receives an available plot, preferring their previous plot.
-3. New players receive a welcome guide and four automatic starter quests.
-4. The player builds with free basic pieces or pass-exclusive pieces.
+3. New players receive Pip's welcome guide and four automatic starter quests.
+4. The player builds an attraction with free basic pieces or pass-exclusive pieces.
 5. The server validates every edit, updates saved build data, and records placement statistics.
-6. The plot generates Cash every five seconds. The optional `2x Money` pass doubles that income, and nearby mutual friends add up to +30%.
+6. The attraction generates ticket Cash every five seconds. The optional `2x Money` pass doubles that income, and nearby mutual friends add up to +30%.
 7. Income and placement milestones award quest Cash and unlock builder titles.
 8. The player leaves; the server saves Cash, progression, plot preference, and the current build.
 
-Cash is a progression and income mechanic, not a shop currency. All paid perks use Roblox game passes and Robux.
+Ticket Cash is a progression and income mechanic, not a shop currency. All paid perks use Roblox game passes and Robux.
 
 ## Progression
 
 `src/shared/Progression.lua` is the single source of truth for title thresholds and quest definitions. The server tracks:
 
 - `TotalBlocksPlaced`: lifetime accepted placements; undoing a placement does not erase history
-- `TotalEarned`: lifetime plot income, excluding quest rewards
-- `FriendEarned`: lifetime plot income earned while at least one mutual friend was nearby
+- `TotalEarned`: lifetime attraction income, excluding quest rewards
+- `FriendEarned`: lifetime attraction income earned while at least one mutual friend was nearby
 - `Quests`: one-time completion flags for automatic rewards
-- `Cash`: spendable score balance, including plot income and quest rewards
+- `Cash`: spendable ticket balance, including attraction income and quest rewards
 
 Titles are Newcomer, Builder, Architect, and Legend. `ProgressionService` evaluates quests after accepted placements and income, updates leaderstats, sends stats to the client, and replicates the current title through `BuilderTitle` and the Team badge through `TeamPlayer`.
 
@@ -29,13 +33,13 @@ Titles are Newcomer, Builder, Architect, and Legend. `ProgressionService` evalua
 
 `src/shared/Party.lua` holds the pure bonus rules: a 35-stud radius, +10% income per nearby mutual friend, and a +30% cap. `FriendService` runs on the server, checks `Player:IsFriendsWith` in both directions, caches friendship results for the server session, and reevaluates proximity on a one-second timer and during income ticks. It exposes each player's current multiplier and nearby-friend count through the `FriendBonusUpdated` remote.
 
-`EconomyService` multiplies plot income by the friend bonus in addition to the `2x Money` pass, and records income earned while the bonus is active toward `FriendEarned`. The Better Together quest awards 200 Cash and a Team badge after 500 Cash earned with friends nearby. `HUDController` shows the active bonus, and `CharacterTagController` renders the Team badge. Friendship and proximity are never trusted from the client.
+`EconomyService` multiplies attraction income by the friend bonus in addition to the `2x Money` pass, and records income earned while the bonus is active toward `FriendEarned`. The Better Together quest awards 200 Cash and a Team badge after 500 Cash earned with friends nearby. `HUDController` shows the active bonus, and `CharacterTagController` renders the Team badge. Friendship and proximity are never trusted from the client.
 
 ## Monetization
 
 | Pass | Effect | Implementation |
 | --- | --- | --- |
-| `2x Money` | Doubles passive plot income | Server-checked player attribute used by `EconomyService` |
+| `2x Money` | Doubles passive attraction income | Server-checked player attribute used by `EconomyService` |
 | `VIP Tag` | Gold avatar tag and sparkles | Server-checked attribute replicated to `CharacterTagController` |
 | `Exclusive Items` | Gold, neon crystal, and rainbow pieces | Client menu lock plus server ownership check on every placement |
 
@@ -59,7 +63,7 @@ Quick travel accepts only `Plot`, `Spawn`, or `Shop`. The server validates the c
 
 ## Persistence
 
-Each player uses the DataStore key `Player_<userId>` in the `FunstarBuildingGame_V1` DataStore. The profile shape is:
+Each player uses the DataStore key `Player_<userId>` in the legacy `FunstarBuildingGame_V1` DataStore. Its name is intentionally unchanged so the Build A Carnival identity does not reset existing saves. The profile shape is:
 
 ```lua
 {
@@ -86,9 +90,9 @@ Build positions are stored relative to the plot origin. New fields are optional 
 
 ## Generated models and effects
 
-`ModelFactory.lua` builds low-poly models at runtime from anchored parts. Trees combine cylinders and balls, rocks use rotated ball parts, crystals use rotated glowing parts, point lights, and sparkles, and the kiosk combines a counter, posts, roof, sign, and crystal. The plaza adds a fountain and benches. Plots include a base, neon borders, a sign, and a server-owned builds folder.
+`ModelFactory.lua` builds low-poly models at runtime from anchored parts. Trees combine cylinders and balls, rocks use rotated ball parts, crystals use rotated glowing parts, point lights, and sparkles, and Pip's kiosk combines a counter, posts, roof, sign, and crystal. The spawn adds a striped big-top, a Build A Carnival arch with colorful bunting, and Pip, a cube ringmaster with a face, bow tie, and star antenna. The plaza adds a fountain and benches. Plots include a base, neon borders, a sign, and a server-owned builds folder.
 
-`EffectsController` creates distance-culled placement bursts and uses built-in Roblox sounds. `AmbientController` animates crystals and rainbow pieces locally. `CharacterTagController` renders builder titles and VIP tags and attaches VIP sparkles. These effects use code and built-in Roblox assets rather than external model or texture packs.
+`EffectsController` creates distance-culled placement bursts and uses built-in Roblox sounds. `AmbientController` animates Pip, crystals, and rainbow pieces locally. `CharacterTagController` renders builder titles and VIP tags and attaches VIP sparkles. These effects use code and built-in Roblox assets rather than external model or texture packs.
 
 ## Main modules
 
@@ -101,7 +105,7 @@ Build positions are stored relative to the plot origin. New fields are optional 
 - `FriendService`: mutual-friend checks, proximity tracking, and bonus replication
 - `NavigationService`: validated quick-travel destinations and cooldowns
 - `ShopService`: ownership checks, cache invalidation, and perk attributes
-- `WorldService`: generated ground, plaza, spawn, kiosk, lamps, scenery, and lighting
+- `WorldService`: generated ground, plaza, carnival arch, big-top, Pip mascot, spawn, kiosk, lamps, scenery, and lighting
 - `BuildController`: ghost preview, input, selection, undo, clear confirmation, and build requests
 - `ProgressionController`: welcome guide, quest list, and title progress
 - `NavigationController`: quick-travel buttons
@@ -112,7 +116,7 @@ Build positions are stored relative to the plot origin. New fields are optional 
 
 ## Promotional assets and CI
 
-`assets/` contains original code-generated artwork: a 512x512 experience icon, four 1920x1080 thumbnails, and three 512x512 game-pass icons. `tools/generate_assets.py` regenerates them with Pillow and the bundled Montserrat font (SIL Open Font License, see `assets/fonts/OFL.txt`). `tools/validate_assets.py` checks dimensions and PNG integrity. See `assets/README.md` for upload instructions.
+`assets/` contains 11 original code-generated images: a 512x512 experience icon, four 1920x1080 thumbnails, three 1920x1080 game-page banners, and three 512x512 game-pass icons. `tools/generate_assets.py` regenerates them with Pillow and the bundled Montserrat font (SIL Open Font License, see `assets/fonts/OFL.txt`). `tools/validate_assets.py` checks dimensions and PNG integrity. See `assets/README.md` for upload instructions.
 
 `.github/workflows/ci.yml` runs StyLua, Luau parsing, the progression and party tests, asset regeneration and validation, and a Rojo build on pull requests and pushes to `main`. The built place is uploaded as a short-lived artifact. Tool downloads are pinned by version and SHA-256.
 
@@ -123,4 +127,4 @@ Build positions are stored relative to the plot origin. New fields are optional 
 - There are 12 concurrent plots and 120 saved pieces per plot.
 - Undo history lasts for the current server session and holds 30 actions per player.
 - Game-pass IDs are placeholders until configured for a published universe.
-- Local syntax, unit tests, and Rojo builds do not replace Roblox Studio runtime testing.
+- Local syntax, unit tests, and Rojo builds do not replace Roblox Studio runtime testing, including Pip's animation and the carnival arch.

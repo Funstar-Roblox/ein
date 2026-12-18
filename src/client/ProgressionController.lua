@@ -33,29 +33,44 @@ local function createWelcomePanel(screenGui)
     local title = UIHelpers.createLabel(
         welcomePanel,
         "Title",
-        "WELCOME, BUILDER!",
-        UDim2.new(0, 20, 0, 18),
-        UDim2.new(1, -40, 0, 44),
-        28
+        "WELCOME TO " .. string.upper(Config.GameName),
+        UDim2.new(0, 20, 0, 12),
+        UDim2.new(1, -40, 0, 40),
+        26
     )
     title.Font = Enum.Font.GothamBold
+    title.TextScaled = true
     title.TextXAlignment = Enum.TextXAlignment.Center
-    title.TextColor3 = Color3.fromRGB(90, 200, 255)
+    title.TextColor3 = Color3.fromRGB(90, 220, 255)
+
+    local tagline = UIHelpers.createLabel(
+        welcomePanel,
+        "Tagline",
+        Config.Tagline,
+        UDim2.new(0, 20, 0, 52),
+        UDim2.new(1, -40, 0, 28),
+        16
+    )
+    tagline.TextXAlignment = Enum.TextXAlignment.Center
+    tagline.TextColor3 = Color3.fromRGB(255, 215, 100)
 
     local instructions = UIHelpers.createLabel(
         welcomePanel,
         "Instructions",
-        "1. Press B and choose a building piece.\n2. Click inside your plot to place it. Use R to rotate.\n3. Complete quests, earn Cash, and unlock builder titles.\n4. Press P anytime to open the Robux shop.",
-        UDim2.new(0, 28, 0, 78),
-        UDim2.new(1, -56, 0, 150),
-        18
+        Config.MascotName
+            .. " saved you a plot in "
+            .. Config.WorldName
+            .. "!\n1. Press B and choose a piece. Click to place it; R rotates.\n2. Complete quests, earn ticket Cash, and unlock titles.\n3. Build nearby with friends for bonus income.\n4. Press P anytime to open the Robux shop.",
+        UDim2.new(0, 28, 0, 86),
+        UDim2.new(1, -56, 0, 164),
+        15
     )
     instructions.TextXAlignment = Enum.TextXAlignment.Center
 
     local startButton = UIHelpers.createButton(
         welcomePanel,
         "StartButton",
-        "Start building",
+        "Open my carnival",
         UDim2.new(0.5, -100, 1, -70),
         UDim2.new(0, 200, 0, 46)
     )
@@ -90,7 +105,7 @@ local function createInterface()
     local title = UIHelpers.createLabel(
         panel,
         "Title",
-        "BUILDER PROGRESS",
+        "PARK PROGRESS",
         UDim2.new(0, 12, 0, 8),
         UDim2.new(1, -24, 0, 36),
         20
@@ -122,7 +137,7 @@ local function createInterface()
     local footer = UIHelpers.createLabel(
         panel,
         "Footer",
-        "Quest rewards are automatic.",
+        "Every quest grows your park.",
         UDim2.new(0, 12, 0, 378),
         UDim2.new(1, -24, 0, 30),
         13

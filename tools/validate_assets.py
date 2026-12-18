@@ -11,6 +11,9 @@ EXPECTED = {
     "game-passes/double-money.png": (512, 512),
     "game-passes/vip-tag.png": (512, 512),
     "game-passes/exclusive-items.png": (512, 512),
+    "banners/banner-main.png": (1920, 1080),
+    "banners/banner-attractions.png": (1920, 1080),
+    "banners/banner-friends.png": (1920, 1080),
 }
 
 
@@ -26,6 +29,8 @@ def main():
         with Image.open(path) as image:
             assert image.format == "PNG", f"Not a PNG: {path}"
             assert image.size == expected_size, f"Wrong size for {path}: {image.size}"
+            if expected_size == (1920, 1080):
+                assert path.stat().st_size < 3 * 1024 * 1024, f"16:9 image exceeds 3 MB: {path}"
             image.verify()
         with Image.open(path) as image:
             assert image.mode in {"RGB", "RGBA"}, f"Unsupported color mode for {path}: {image.mode}"

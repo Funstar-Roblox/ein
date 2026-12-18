@@ -11,7 +11,7 @@ Progression.Quests = {
     {
         Id = "FirstSteps",
         Name = "First Steps",
-        Description = "Place 5 building pieces",
+        Description = "Place 5 attraction pieces",
         Metric = "Blocks",
         Goal = 5,
         Reward = 50,
@@ -19,7 +19,7 @@ Progression.Quests = {
     {
         Id = "GettingCreative",
         Name = "Getting Creative",
-        Description = "Place 25 building pieces",
+        Description = "Place 25 attraction pieces",
         Metric = "Blocks",
         Goal = 25,
         Reward = 150,
@@ -27,7 +27,7 @@ Progression.Quests = {
     {
         Id = "PlotTycoon",
         Name = "Plot Tycoon",
-        Description = "Earn 1,000 Cash from your plot",
+        Description = "Earn 1,000 Cash from your attractions",
         Metric = "Earned",
         Goal = 1000,
         Reward = 250,

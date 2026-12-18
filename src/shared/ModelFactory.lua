@@ -1,3 +1,7 @@
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
 local ModelFactory = {}
 
 local function createPart(parent, name, size, cframe, color, material, shape)
@@ -301,10 +305,335 @@ function ModelFactory.createKiosk(position)
         Enum.Material.SmoothPlastic
     )
     sign.CanCollide = false
-    createLabel(sign, "ROBUX SHOP", Color3.fromRGB(255, 215, 70))
+    local signLabel = createLabel(
+        sign,
+        string.upper(Config.MascotName) .. "'S SHOP",
+        Color3.fromRGB(255, 215, 70)
+    )
+    signLabel.Size = UDim2.new(1, 0, 0.65, 0)
+    local subLabel = Instance.new("TextLabel")
+    subLabel.Name = "SubLabel"
+    subLabel.BackgroundTransparency = 1
+    subLabel.Position = UDim2.new(0, 0, 0.65, 0)
+    subLabel.Size = UDim2.new(1, 0, 0.35, 0)
+    subLabel.Font = Enum.Font.GothamBold
+    subLabel.Text = "ROBUX PASSES"
+    subLabel.TextColor3 = Color3.fromRGB(120, 220, 255)
+    subLabel.TextScaled = true
+    subLabel.Parent = signLabel.Parent
 
     local crystal = ModelFactory.createCrystal(position + Vector3.new(0, 4, 0), 0.45)
     crystal.Parent = model
+
+    return model
+end
+
+function ModelFactory.createTent(position, scale)
+    scale = scale or 1
+    local model = Instance.new("Model")
+    model.Name = "GeneratedBigTop"
+
+    local base = createPart(
+        model,
+        "Base",
+        Vector3.new(20, 6, 20) * scale,
+        CFrame.new(position + Vector3.new(0, 3 * scale, 0)),
+        Color3.fromRGB(105, 55, 150),
+        Enum.Material.SmoothPlastic,
+        Enum.PartType.Cylinder
+    )
+    model.PrimaryPart = base
+
+    local stripeColors = {
+        Color3.fromRGB(85, 214, 255),
+        Color3.fromRGB(255, 215, 90),
+        Color3.fromRGB(255, 110, 180),
+        Color3.fromRGB(181, 102, 255),
+    }
+    for index = 0, 7 do
+        local angle = index * math.pi / 4
+        local stripe = createPart(
+            model,
+            "Stripe",
+            Vector3.new(2.2, 6.1, 0.45) * scale,
+            CFrame.new(
+                position
+                    + Vector3.new(
+                        math.cos(angle) * 10.1 * scale,
+                        3 * scale,
+                        math.sin(angle) * 10.1 * scale
+                    )
+            ) * CFrame.Angles(0, -angle, 0),
+            stripeColors[(index % #stripeColors) + 1],
+            Enum.Material.Neon
+        )
+        stripe.CanCollide = false
+    end
+
+    local roofColors = {
+        Color3.fromRGB(255, 215, 90),
+        Color3.fromRGB(85, 214, 255),
+        Color3.fromRGB(255, 110, 180),
+        Color3.fromRGB(181, 102, 255),
+    }
+    for index, width in ipairs({ 24, 19, 14, 9 }) do
+        local roof = createPart(
+            model,
+            "Roof",
+            Vector3.new(width, 2, width) * scale,
+            CFrame.new(position + Vector3.new(0, (2 * index + 5) * scale, 0)),
+            roofColors[index],
+            Enum.Material.SmoothPlastic,
+            Enum.PartType.Cylinder
+        )
+        roof.CanCollide = false
+    end
+
+    local doorway = createPart(
+        model,
+        "Doorway",
+        Vector3.new(4, 4, 0.5) * scale,
+        CFrame.new(position + Vector3.new(0, 2 * scale, -10.1 * scale)),
+        Color3.fromRGB(20, 25, 45),
+        Enum.Material.SmoothPlastic
+    )
+    doorway.CanCollide = false
+    local sign = createPart(
+        model,
+        "Sign",
+        Vector3.new(7, 2, 0.6) * scale,
+        CFrame.new(position + Vector3.new(0, 5 * scale, -10.2 * scale)),
+        Color3.fromRGB(25, 30, 50),
+        Enum.Material.SmoothPlastic
+    )
+    sign.CanCollide = false
+    createLabel(sign, string.upper(Config.MascotName) .. "'S BIG TOP", Color3.fromRGB(255, 215, 90))
+
+    for _, angle in ipairs({ 0, 45 }) do
+        local star = createPart(
+            model,
+            "Star",
+            Vector3.new(3, 3, 0.6) * scale,
+            CFrame.new(position + Vector3.new(0, 16 * scale, 0))
+                * CFrame.Angles(0, 0, math.rad(angle)),
+            Color3.fromRGB(255, 215, 90),
+            Enum.Material.Neon
+        )
+        star.CanCollide = false
+        if angle == 0 then
+            createSparkles(star, Color3.fromRGB(255, 215, 90), 5)
+        end
+    end
+
+    return model
+end
+
+function ModelFactory.createBrandSign(position)
+    local model = Instance.new("Model")
+    model.Name = "BuildACarnivalSign"
+
+    for _, xOffset in ipairs({ -11, 11 }) do
+        createPart(
+            model,
+            "Post",
+            Vector3.new(1, 10, 1),
+            CFrame.new(position + Vector3.new(xOffset, 5, 0)),
+            Color3.fromRGB(45, 50, 70),
+            Enum.Material.Metal
+        )
+    end
+
+    local sign = createPart(
+        model,
+        "Sign",
+        Vector3.new(26, 8, 1),
+        CFrame.new(position + Vector3.new(0, 11, 0)),
+        Color3.fromRGB(25, 30, 50),
+        Enum.Material.SmoothPlastic
+    )
+    sign.CanCollide = false
+    model.PrimaryPart = sign
+
+    local nameLabel = createLabel(sign, string.upper(Config.GameName), Color3.fromRGB(90, 220, 255))
+    nameLabel.Size = UDim2.new(1, 0, 0.55, 0)
+
+    local taglineLabel = Instance.new("TextLabel")
+    taglineLabel.Name = "Tagline"
+    taglineLabel.BackgroundTransparency = 1
+    taglineLabel.Position = UDim2.new(0, 0, 0.55, 0)
+    taglineLabel.Size = UDim2.new(1, 0, 0.25, 0)
+    taglineLabel.Font = Enum.Font.GothamBold
+    taglineLabel.Text = string.upper(Config.Tagline)
+    taglineLabel.TextColor3 = Color3.fromRGB(255, 215, 100)
+    taglineLabel.TextScaled = true
+    taglineLabel.Parent = nameLabel.Parent
+
+    local worldLabel = Instance.new("TextLabel")
+    worldLabel.Name = "WorldName"
+    worldLabel.BackgroundTransparency = 1
+    worldLabel.Position = UDim2.new(0, 0, 0.8, 0)
+    worldLabel.Size = UDim2.new(1, 0, 0.2, 0)
+    worldLabel.Font = Enum.Font.Gotham
+    worldLabel.Text = string.upper(Config.WorldName)
+    worldLabel.TextColor3 = Color3.fromRGB(190, 160, 255)
+    worldLabel.TextScaled = true
+    worldLabel.Parent = nameLabel.Parent
+
+    local bunting = createPart(
+        model,
+        "Bunting",
+        Vector3.new(25, 0.18, 0.18),
+        CFrame.new(position + Vector3.new(0, 15.4, -0.2)),
+        Color3.fromRGB(255, 215, 90),
+        Enum.Material.Metal
+    )
+    bunting.CanCollide = false
+    local flagColors = {
+        Color3.fromRGB(85, 214, 255),
+        Color3.fromRGB(255, 110, 180),
+        Color3.fromRGB(255, 215, 90),
+        Color3.fromRGB(181, 102, 255),
+        Color3.fromRGB(94, 230, 168),
+    }
+    for index, xOffset in ipairs({ -10, -5, 0, 5, 10 }) do
+        local flag = createPart(
+            model,
+            "Flag",
+            Vector3.new(1.8, 1.8, 0.35),
+            CFrame.new(position + Vector3.new(xOffset, 15.8, -0.2))
+                * CFrame.Angles(0, 0, math.rad(45)),
+            flagColors[index],
+            Enum.Material.Neon
+        )
+        flag.CanCollide = false
+    end
+
+    return model
+end
+
+function ModelFactory.createMascot(position, scale)
+    scale = scale or 1
+    local model = Instance.new("Model")
+    model.Name = Config.MascotName .. "Mascot"
+    model:SetAttribute("Mascot", true)
+
+    local body = createPart(
+        model,
+        "Body",
+        Vector3.new(4, 4, 4) * scale,
+        CFrame.new(position + Vector3.new(0, 4 * scale, 0)),
+        Color3.fromRGB(85, 214, 255),
+        Enum.Material.SmoothPlastic
+    )
+    model.PrimaryPart = body
+
+    for _, xOffset in ipairs({ -1.1, 1.1 }) do
+        local foot = createPart(
+            model,
+            "Foot",
+            Vector3.new(1.2, 1, 1.8) * scale,
+            CFrame.new(position + Vector3.new(xOffset * scale, 0.6 * scale, -0.25 * scale)),
+            Color3.fromRGB(50, 105, 160),
+            Enum.Material.SmoothPlastic
+        )
+        foot.CanCollide = false
+    end
+
+    for _, xOffset in ipairs({ -0.85, 0.85 }) do
+        local eye = createPart(
+            model,
+            "Eye",
+            Vector3.new(0.45, 0.65, 0.25) * scale,
+            CFrame.new(position + Vector3.new(xOffset * scale, 4.45 * scale, -2.05 * scale)),
+            Color3.fromRGB(20, 25, 45),
+            Enum.Material.Neon,
+            Enum.PartType.Ball
+        )
+        eye.CanCollide = false
+    end
+
+    for _, smilePart in ipairs({
+        { -0.55, 3.45 },
+        { 0, 3.25 },
+        { 0.55, 3.45 },
+    }) do
+        local smile = createPart(
+            model,
+            "Smile",
+            Vector3.new(0.28, 0.28, 0.2) * scale,
+            CFrame.new(
+                position + Vector3.new(smilePart[1] * scale, smilePart[2] * scale, -2.08 * scale)
+            ),
+            Color3.fromRGB(20, 25, 45),
+            Enum.Material.Neon,
+            Enum.PartType.Ball
+        )
+        smile.CanCollide = false
+    end
+
+    for index, xOffset in ipairs({ -0.38, 0.38 }) do
+        local bow = createPart(
+            model,
+            "BowTie",
+            Vector3.new(0.75, 0.55, 0.25) * scale,
+            CFrame.new(position + Vector3.new(xOffset * scale, 2.55 * scale, -2.08 * scale)),
+            index == 1 and Color3.fromRGB(255, 110, 180) or Color3.fromRGB(181, 102, 255),
+            Enum.Material.Neon,
+            Enum.PartType.Ball
+        )
+        bow.CanCollide = false
+    end
+    local bowCenter = createPart(
+        model,
+        "BowTieCenter",
+        Vector3.new(0.3, 0.3, 0.28) * scale,
+        CFrame.new(position + Vector3.new(0, 2.55 * scale, -2.12 * scale)),
+        Color3.fromRGB(255, 215, 90),
+        Enum.Material.Neon,
+        Enum.PartType.Ball
+    )
+    bowCenter.CanCollide = false
+
+    for _, xOffset in ipairs({ -2.35, 2.35 }) do
+        local arm = createPart(
+            model,
+            "Arm",
+            Vector3.new(0.55, 1.8, 0.55) * scale,
+            CFrame.new(position + Vector3.new(xOffset * scale, 4 * scale, 0))
+                * CFrame.Angles(0, 0, math.rad(-xOffset * 18)),
+            Color3.fromRGB(85, 214, 255),
+            Enum.Material.SmoothPlastic,
+            Enum.PartType.Cylinder
+        )
+        arm.CanCollide = false
+    end
+
+    local antenna = createPart(
+        model,
+        "Antenna",
+        Vector3.new(0.25, 1.4, 0.25) * scale,
+        CFrame.new(position + Vector3.new(0, 6.35 * scale, 0)),
+        Color3.fromRGB(255, 215, 90),
+        Enum.Material.Neon,
+        Enum.PartType.Cylinder
+    )
+    antenna.CanCollide = false
+
+    for _, angle in ipairs({ 0, 45 }) do
+        local star = createPart(
+            model,
+            "Star",
+            Vector3.new(2.1, 2.1, 0.55) * scale,
+            CFrame.new(position + Vector3.new(0, 7.55 * scale, 0))
+                * CFrame.Angles(0, 0, math.rad(angle)),
+            Color3.fromRGB(255, 215, 90),
+            Enum.Material.Neon
+        )
+        star.CanCollide = false
+        if angle == 0 then
+            createSparkles(star, Color3.fromRGB(255, 215, 90), 4)
+        end
+    end
 
     return model
 end

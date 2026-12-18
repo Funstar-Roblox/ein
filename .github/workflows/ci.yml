@@ -65,18 +65,18 @@ jobs:
         run: |
           python3 -m py_compile tools/generate_assets.py tools/validate_assets.py
           python3 tools/validate_assets.py
-          rm -rf /tmp/funstar-assets
-          python3 tools/generate_assets.py --output /tmp/funstar-assets
-          python3 tools/validate_assets.py --root /tmp/funstar-assets
+          rm -rf /tmp/build-a-carnival-assets
+          python3 tools/generate_assets.py --output /tmp/build-a-carnival-assets
+          python3 tools/validate_assets.py --root /tmp/build-a-carnival-assets
 
       - name: Build Roblox place
         run: |
           mkdir -p build
-          rojo build default.project.json --output build/FunstarBuild.rbxlx
+          rojo build default.project.json --output build/BuildACarnival.rbxlx
 
       - name: Upload Roblox place artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FunstarBuild
-          path: build/FunstarBuild.rbxlx
+          name: BuildACarnival
+          path: build/BuildACarnival.rbxlx
           retention-days: 7
