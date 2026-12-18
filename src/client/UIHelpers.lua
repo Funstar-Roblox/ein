@@ -1,4 +1,6 @@
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
 
 local UIHelpers = {}
 
@@ -63,6 +65,15 @@ function UIHelpers.createButton(parent, name, text, position, size)
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 8)
     corner.Parent = button
+
+    button.MouseButton1Click:Connect(function()
+        local sound = Instance.new("Sound")
+        sound.SoundId = "rbxasset://sounds/click.wav"
+        sound.Volume = 0.22
+        sound.Parent = SoundService
+        SoundService:PlayLocalSound(sound)
+        Debris:AddItem(sound, 1.5)
+    end)
 
     return button
 end

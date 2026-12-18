@@ -16,6 +16,8 @@ local mouse = player:GetMouse()
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 local placeBlockRemote = remotes:WaitForChild(Config.RemoteNames.PlaceBlock)
 local removeBlockRemote = remotes:WaitForChild(Config.RemoteNames.RemoveBlock)
+local undoRemote = remotes:WaitForChild(Config.RemoteNames.UndoLast)
+local clearRemote = remotes:WaitForChild(Config.RemoteNames.ClearPlot)
 
 local selectedItem = Catalog.Order[1]
 local rotation = 0
@@ -26,7 +28,23 @@ local ghostValid = false
 local panel
 local statusLabel
 local toggleButton
+local clearButton
+local clearArmed = false
+local clearResetToken = 0
 local itemButtons = {}
+
+local hotkeys = {
+    [Enum.KeyCode.One] = 1,
+    [Enum.KeyCode.Two] = 2,
+    [Enum.KeyCode.Three] = 3,
+    [Enum.KeyCode.Four] = 4,
+    [Enum.KeyCode.Five] = 5,
+    [Enum.KeyCode.Six] = 6,
+    [Enum.KeyCode.Seven] = 7,
+    [Enum.KeyCode.Eight] = 8,
+    [Enum.KeyCode.Nine] = 9,
+    [Enum.KeyCode.Zero] = 10,
+}
 
 local function setStatus(message, color)
     if statusLabel then
@@ -76,8 +94,48 @@ local function selectItem(itemId)
     setStatus(item.DisplayName .. " selected.")
 end
 
-local function toggleBuild()
-    buildMode = not buildMode
+local function resetClearButton()
+    clearArmed = false
+    clearResetToken = clearResetToken + 1
+    if clearButton then
+        clearButton.Text = "Clear plot"
+        clearButton.BackgroundColor3 = Color3.fromRGB(150, 70, 90)
+    end
+end
+
+local function onClearClicked()
+    if not clearArmed then
+        clearArmed = true
+        clearResetToken = clearResetToken + 1
+        local token = clearResetToken
+        clearButton.Text = "Confirm clear"
+        clearButton.BackgroundColor3 = Color3.fromRGB(220, 60, 70)
+        setStatus("Click Confirm clear within 3 seconds.", Color3.fromRGB(255, 130, 130))
+
+        task.delay(3, function()
+            if token == clearResetToken then
+                resetClearButton()
+                setStatus("Plot clear cancelled.")
+            end
+        end)
+        return
+    end
+
+    clearRemote:FireServer()
+    resetClearButton()
+end
+
+local function rotate()
+    rotation = (rotation + 90) % 360
+    setStatus("Rotation: " .. rotation .. " degrees")
+end
+
+local function setBuildMode(open)
+    if buildMode == open then
+        return
+    end
+
+    buildMode = open
     panel.Visible = buildMode
     toggleButton.Text = buildMode and "Close Build (B)" or "Build (B)"
 
@@ -89,7 +147,16 @@ local function toggleBuild()
         end
     else
         destroyGhost()
+        resetClearButton()
     end
+end
+
+local function toggleBuild()
+    setBuildMode(not buildMode)
+end
+
+function BuildController.setOpen(open)
+    setBuildMode(open and true or false)
 end
 
 local function createInterface()
@@ -108,7 +175,7 @@ local function createInterface()
         screenGui,
         "BuildPanel",
         UDim2.new(0, 20, 0, 145),
-        UDim2.new(0, 250, 0, 470),
+        UDim2.new(0, 250, 0, 530),
         Color3.fromRGB(25, 30, 45),
         0.05
     )
@@ -134,20 +201,24 @@ local function createInterface()
         14
     )
 
-    local list = UIHelpers.createFrame(
-        panel,
-        "ItemList",
-        UDim2.new(0, 12, 0, 108),
-        UDim2.new(1, -24, 0, 280),
-        Color3.fromRGB(25, 30, 45),
-        1
-    )
+    local list = Instance.new("ScrollingFrame")
+    list.Name = "ItemList"
+    list.Position = UDim2.new(0, 12, 0, 108)
+    list.Size = UDim2.new(1, -24, 0, 250)
+    list.BackgroundTransparency = 1
+    list.BorderSizePixel = 0
+    list.ScrollBarThickness = 6
+    list.CanvasSize = UDim2.new()
+    list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    list.Parent = panel
     UIHelpers.createListLayout(list, 6)
 
     for index, itemId in ipairs(Catalog.Order) do
         local item = Catalog.getItem(itemId)
         local selectedId = itemId
-        local label = item.DisplayName .. (item.Exclusive and "  [PASS]" or "")
+        local hotkey = index % 10
+        local label =
+            string.format("%d. %s%s", hotkey, item.DisplayName, item.Exclusive and "  [PASS]" or "")
         local button = UIHelpers.createButton(
             list,
             "Item_" .. itemId,
@@ -163,15 +234,48 @@ local function createInterface()
         itemButtons[itemId] = button
     end
 
+    local undoButton = UIHelpers.createButton(
+        panel,
+        "UndoButton",
+        "Undo (Z)",
+        UDim2.new(0, 12, 0, 366),
+        UDim2.new(0, 108, 0, 34)
+    )
+    undoButton.TextSize = 14
+    undoButton.MouseButton1Click:Connect(function()
+        undoRemote:FireServer()
+    end)
+
+    clearButton = UIHelpers.createButton(
+        panel,
+        "ClearButton",
+        "Clear plot",
+        UDim2.new(0, 130, 0, 366),
+        UDim2.new(0, 108, 0, 34)
+    )
+    clearButton.TextSize = 14
+    clearButton.BackgroundColor3 = Color3.fromRGB(150, 70, 90)
+    clearButton.MouseButton1Click:Connect(onClearClicked)
+
     local instructions = UIHelpers.createLabel(
         panel,
         "Instructions",
-        "LMB place | RMB remove\nR rotate | B close",
-        UDim2.new(0, 12, 0, 396),
-        UDim2.new(1, -24, 0, 60),
-        15
+        "LMB place | RMB remove\n1-0 select | Z undo | B close",
+        UDim2.new(0, 12, 0, 410),
+        UDim2.new(1, -24, 0, 56),
+        14
     )
     instructions.TextXAlignment = Enum.TextXAlignment.Center
+
+    local rotateButton = UIHelpers.createButton(
+        panel,
+        "RotateButton",
+        "Rotate (R)",
+        UDim2.new(0, 12, 0, 478),
+        UDim2.new(1, -24, 0, 34)
+    )
+    rotateButton.TextSize = 14
+    rotateButton.MouseButton1Click:Connect(rotate)
 
     refreshButtons()
 end
@@ -196,6 +300,12 @@ local function updateGhost()
         ghost.CanQuery = false
         ghost.CanTouch = false
         ghost.Transparency = 0.45
+        ghost:SetAttribute("Rainbow", nil)
+        for _, child in ipairs(ghost:GetChildren()) do
+            if child:IsA("ParticleEmitter") then
+                child:Destroy()
+            end
+        end
         ghost.Parent = Workspace
     end
 
@@ -276,8 +386,14 @@ function BuildController.init()
         if input.KeyCode == Enum.KeyCode.B then
             toggleBuild()
         elseif input.KeyCode == Enum.KeyCode.R and buildMode then
-            rotation = (rotation + 90) % 360
-            setStatus("Rotation: " .. rotation .. " degrees")
+            rotate()
+        elseif input.KeyCode == Enum.KeyCode.Z and buildMode then
+            undoRemote:FireServer()
+        elseif buildMode and hotkeys[input.KeyCode] then
+            local itemId = Catalog.Order[hotkeys[input.KeyCode]]
+            if itemId then
+                selectItem(itemId)
+            end
         elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
             placeBlock()
         elseif input.UserInputType == Enum.UserInputType.MouseButton2 then

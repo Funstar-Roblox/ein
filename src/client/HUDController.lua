@@ -50,6 +50,24 @@ local function createInterface()
         17
     )
 
+    local controlsFrame = UIHelpers.createFrame(
+        screenGui,
+        "ControlsFrame",
+        UDim2.new(0, 20, 1, -54),
+        UDim2.new(0, 420, 0, 34),
+        Color3.fromRGB(25, 30, 45),
+        0.35
+    )
+    local controlsLabel = UIHelpers.createLabel(
+        controlsFrame,
+        "ControlsLabel",
+        "B Build   |   P Shop   |   Q Quests   |   Z Undo",
+        UDim2.new(0, 10, 0, 0),
+        UDim2.new(1, -20, 1, 0),
+        14
+    )
+    controlsLabel.TextXAlignment = Enum.TextXAlignment.Center
+
     notificationFrame = UIHelpers.createFrame(
         screenGui,
         "NotificationFrame",

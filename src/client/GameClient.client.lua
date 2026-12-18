@@ -1,14 +1,22 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local AmbientController = require(script.Parent:WaitForChild("AmbientController"))
 local BuildController = require(script.Parent:WaitForChild("BuildController"))
 local CharacterTagController = require(script.Parent:WaitForChild("CharacterTagController"))
+local EffectsController = require(script.Parent:WaitForChild("EffectsController"))
 local HUDController = require(script.Parent:WaitForChild("HUDController"))
+local NavigationController = require(script.Parent:WaitForChild("NavigationController"))
+local ProgressionController = require(script.Parent:WaitForChild("ProgressionController"))
 local ShopController = require(script.Parent:WaitForChild("ShopController"))
 
 HUDController.init()
 BuildController.init()
 ShopController.init()
+ProgressionController.init()
+NavigationController.init()
+EffectsController.init()
+AmbientController.init()
 CharacterTagController.init()
 
 local remotes = ReplicatedStorage:WaitForChild("Remotes")

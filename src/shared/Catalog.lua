@@ -36,6 +36,21 @@ Catalog.Items = {
         Material = Enum.Material.SmoothPlastic,
         Shape = Enum.PartType.Cylinder,
     },
+    Sphere = {
+        DisplayName = "Sphere",
+        Size = Vector3.new(4, 4, 4),
+        Color = Color3.fromRGB(255, 120, 180),
+        Material = Enum.Material.SmoothPlastic,
+        Shape = Enum.PartType.Ball,
+    },
+    GlassBlock = {
+        DisplayName = "Glass Block",
+        Size = Vector3.new(4, 4, 4),
+        Color = Color3.fromRGB(170, 230, 255),
+        Material = Enum.Material.Glass,
+        Shape = Enum.PartType.Block,
+        Transparency = 0.35,
+    },
     GoldBlock = {
         DisplayName = "Gold Block",
         Size = Vector3.new(4, 4, 4),
@@ -51,10 +66,31 @@ Catalog.Items = {
         Material = Enum.Material.Neon,
         Shape = Enum.PartType.Ball,
         Exclusive = true,
+        Sparkle = true,
+    },
+    RainbowBlock = {
+        DisplayName = "Rainbow Block",
+        Size = Vector3.new(4, 4, 4),
+        Color = Color3.fromRGB(255, 90, 90),
+        Material = Enum.Material.Neon,
+        Shape = Enum.PartType.Block,
+        Exclusive = true,
+        Rainbow = true,
     },
 }
 
-Catalog.Order = { "Cube", "Slab", "Column", "Wedge", "Cylinder", "GoldBlock", "NeonCrystal" }
+Catalog.Order = {
+    "Cube",
+    "Slab",
+    "Column",
+    "Wedge",
+    "Cylinder",
+    "Sphere",
+    "GlassBlock",
+    "GoldBlock",
+    "NeonCrystal",
+    "RainbowBlock",
+}
 
 function Catalog.getItem(itemId)
     return Catalog.Items[itemId]

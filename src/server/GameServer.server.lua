@@ -18,9 +18,11 @@ for _, remoteName in pairs(Config.RemoteNames) do
     end
 end
 
+local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local ProgressionService = require(script.Parent:WaitForChild("ProgressionService"))
 local BuildService = require(script.Parent:WaitForChild("BuildService"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
-local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
+local NavigationService = require(script.Parent:WaitForChild("NavigationService"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
 local ShopService = require(script.Parent:WaitForChild("ShopService"))
 local WorldService = require(script.Parent:WaitForChild("WorldService"))
@@ -36,6 +38,7 @@ PlotService.init()
 BuildService.init()
 ShopService.init()
 EconomyService.init()
+NavigationService.init()
 
 local function sendState(player)
     local profile = PlayerData.getProfile(player)
@@ -46,6 +49,7 @@ local function sendState(player)
 
     plotAssignedRemote:FireClient(player, plot.Id, plot.Center, plot.TopY)
     cashUpdatedRemote:FireClient(player, profile.Cash, 0)
+    ProgressionService.sendStats(player)
 end
 
 PlayerData.ProfileLoaded:Connect(function(player, profile)

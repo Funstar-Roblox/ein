@@ -12,6 +12,8 @@ local Config = {
     IncomePerBlock = 1,
     MaxIncomeBlocks = 50,
     PlaceCooldown = 0.15,
+    HistoryLimit = 30,
+    TeleportCooldown = 2,
 }
 
 Config.GamePasses = {
@@ -25,13 +27,13 @@ Config.GamePasses = {
         Id = 0,
         Attribute = "VIPTag",
         Name = "VIP Tag",
-        Description = "Shows a gold VIP tag above your avatar.",
+        Description = "Shows a gold VIP tag and sparkles above your avatar.",
     },
     ExclusiveItems = {
         Id = 0,
         Attribute = "ExclusiveItems",
         Name = "Exclusive Items",
-        Description = "Unlocks gold blocks and neon crystals in the build menu.",
+        Description = "Unlocks gold, neon crystal, and rainbow building pieces.",
     },
 }
 
@@ -40,8 +42,13 @@ Config.GamePassOrder = { "DoubleMoney", "VIPTag", "ExclusiveItems" }
 Config.RemoteNames = {
     PlaceBlock = "PlaceBlock",
     RemoveBlock = "RemoveBlock",
+    UndoLast = "UndoLast",
+    ClearPlot = "ClearPlot",
+    TeleportRequest = "TeleportRequest",
     PlotAssigned = "PlotAssigned",
     CashUpdated = "CashUpdated",
+    StatsUpdated = "StatsUpdated",
+    BuildEffect = "BuildEffect",
     Notify = "Notify",
     ClientReady = "ClientReady",
 }

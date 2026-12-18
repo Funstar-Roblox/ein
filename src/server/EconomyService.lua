@@ -5,6 +5,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local BuildService = require(script.Parent:WaitForChild("BuildService"))
 local PlayerData = require(script.Parent:WaitForChild("PlayerData"))
 local PlotService = require(script.Parent:WaitForChild("PlotService"))
+local ProgressionService = require(script.Parent:WaitForChild("ProgressionService"))
 
 local EconomyService = {}
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -70,6 +71,7 @@ function EconomyService.init()
                         profile.Cash = profile.Cash + income
                         profile.TotalEarned = profile.TotalEarned + income
                         updateCash(player, profile, income)
+                        ProgressionService.onIncome(player, profile)
                     end
                 end
             end
