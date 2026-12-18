@@ -112,7 +112,7 @@ Build positions are stored relative to the plot origin. New fields are optional 
 
 ## Promotional assets and CI
 
-`assets/` contains original code-generated artwork: a 512x512 experience icon, four 1920x1080 thumbnails, and three 512x512 game-pass icons. `tools/generate_assets.py` regenerates them deterministically with Pillow and the bundled Montserrat font (SIL Open Font License, see `assets/fonts/OFL.txt`). `tools/validate_assets.py` checks dimensions and PNG integrity. See `assets/README.md` for upload instructions.
+`assets/` contains original code-generated artwork: a 512x512 experience icon, four 1920x1080 thumbnails, and three 512x512 game-pass icons. `tools/generate_assets.py` regenerates them with Pillow and the bundled Montserrat font (SIL Open Font License, see `assets/fonts/OFL.txt`). `tools/validate_assets.py` checks dimensions and PNG integrity. See `assets/README.md` for upload instructions.
 
 `.github/workflows/ci.yml` runs StyLua, Luau parsing, the progression and party tests, asset regeneration and validation, and a Rojo build on pull requests and pushes to `main`. The built place is uploaded as a short-lived artifact. Tool downloads are pinned by version and SHA-256.
 

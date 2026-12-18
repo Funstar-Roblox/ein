@@ -23,7 +23,7 @@ python3 tools/validate_assets.py
 rojo build default.project.json --output build/FunstarBuild.rbxlx
 ```
 
-GitHub Actions runs these checks on pull requests and pushes to `main`. If you change the promotional artwork, also regenerate it and confirm the output is stable:
+GitHub Actions runs these checks on pull requests and pushes to `main`. If you change the promotional artwork, also regenerate and validate it:
 
 ```bash
 python3 -m pip install -r tools/requirements-assets.txt

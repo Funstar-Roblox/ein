@@ -134,7 +134,7 @@ mkdir -p build
 rojo build default.project.json --output build/FunstarBuild.rbxlx
 ```
 
-The same checks run in GitHub Actions (`.github/workflows/ci.yml`), which also verifies that the checked-in artwork matches the generator and uploads the built place as an artifact.
+The same checks run in GitHub Actions (`.github/workflows/ci.yml`), which also regenerates and validates the artwork and uploads the built place as an artifact.
 
 These checks validate formatting, syntax, progression and friend-bonus logic, asset integrity, and project structure. Runtime building, DataStores, friendship checks, particles, sounds, teleports, and purchases still need testing in Roblox Studio and the published experience.
 

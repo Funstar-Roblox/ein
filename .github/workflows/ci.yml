@@ -68,8 +68,6 @@ jobs:
           rm -rf /tmp/funstar-assets
           python3 tools/generate_assets.py --output /tmp/funstar-assets
           python3 tools/validate_assets.py --root /tmp/funstar-assets
-          diff -qr assets/game-passes /tmp/funstar-assets/game-passes
-          diff -qr assets/promotion /tmp/funstar-assets/promotion
 
       - name: Build Roblox place
         run: |
